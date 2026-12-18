@@ -1,0 +1,29 @@
+{
+  "name": "one-in-a-parameter",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "offline": "node scripts/offline.cjs"
+  },
+  "dependencies": {
+    "next": "^15.5.10",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.7",
+    "tailwindcss": "^3.4",
+    "postcss": "^8",
+    "autoprefixer": "^10",
+    "vitest": "^2.1.9",
+    "jsdom": "^25",
+    "@testing-library/react": "^16",
+    "@testing-library/dom": "^10"
+  }
+}

@@ -1,0 +1,20 @@
+# One in a Parameter
+
+Open [OneInAParameter.html](OneInAParameter.html) directly to play the local-only edition. Browser policies for file URLs can limit persistence. The Next.js edition gives local storage a stable origin and supports the optional judge.
+
+## Development
+
+With Node.js 20 or 22 and npm, run `npm install && npm run dev` and open [localhost:3000](http://localhost:3000). No environment variables are required.
+
+- `npm test` runs the Vitest suite with Testing Library.
+- `npm run build` followed by `npm start` serves production.
+- `npm run offline` rebuilds the standalone HTML from the same TypeScript, CSS and JSON.
+- [Prompt schema and source notes](src/data/prompts/README.md) explain how to extend the bank.
+
+The 1-second reading period accepts typing and queues an early submission. The timed period then runs for 25 seconds. Each reveal lasts at least five seconds. Run stats are recorded when the seventh answer resolves. The recent queue advances as each prompt appears, so abandoning a run leaves unused prompts available.
+
+## Optional judge
+
+Set `OPENAI_API_KEY` in `.env.local` and restart Next.js to enable checking unmatched guesses through OpenAI. Only a boolean flag goes to the client. The server sends the prompt, examples and guess to the model. The result can be wrong and requests may incur charges. The local bank takes priority. The judge uses a process-local cache with a 2,000-entry cap and a 2.3-second upstream timeout. The browser stops waiting at 2.5 seconds. Protect or rate-limit this endpoint before exposing a key-enabled deployment to the public.
+
+The game stores settings, tier counts, cumulative scores and prompt IDs in localStorage under the tn. prefix. Raw submitted answers stay in the current run in memory. An enabled judge caches normalized guesses and decisions on the server.

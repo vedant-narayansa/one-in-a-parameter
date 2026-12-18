@@ -1,0 +1,3990 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>One in a Parameter</title>
+<style>
+
+
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cyan:#4cf5ec;--line:#213045;--muted:#98a9c0;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;min-height:100vh;color:#f3f7ff;background:radial-gradient(ellipse at 50% 25%,#0b1930,transparent 67%),#050912;font:16px Arial,Helvetica,sans-serif}
+h1,h2,h3,p,ul{margin:0;padding:0}
+button,input,textarea{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;border:0;background:none;padding:0;transition:color .2s,background .2s,box-shadow .2s}
+button:hover{color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+svg{width:20px;height:20px;flex:none}
+header{background:#060b15db;border-bottom:1px solid #192334}
+nav,main{width:min(1080px,91%);margin:auto}
+nav,.brand,.controls,.facts,.facts span,.line,.hud,.axis,.heading,.actions,.result,.stat,.tier,.badge,label,.segments,form{display:flex;align-items:center}
+nav,.hud,.line,.stat,.result{justify-content:space-between}
+nav{height:76px}
+.brand{font-weight:750;font-size:24px;letter-spacing:-1.05px}
+.brand svg{width:33px;height:33px;margin-right:10px;color:var(--cyan);stroke-width:2.2;filter:drop-shadow(0 0 9px #24faeb50)}
+.brand span,em,.facts svg,label svg,#timer,.total strong{color:var(--cyan);font-style:normal}
+.controls,.facts{gap:19px;color:#c1cfe2;font-size:14px;font-weight:500}
+.controls button{height:38px}
+.controls i,.facts i{height:19px;width:1px;background:#273346}
+#stats svg{color:var(--cyan);stroke-width:2.8}
+input[type=range]{appearance:none;width:78px;margin:0 0 0 -8px;height:4px;border-radius:9px;cursor:pointer;background:linear-gradient(to right,var(--cyan) var(--volume),#2a384e var(--volume))}
+input::-webkit-slider-thumb{appearance:none;background:var(--cyan);width:11px;height:11px;border-radius:50%}
+input::-moz-range-thumb{background:var(--cyan);width:11px;height:11px;border:none}
+main{padding:30px 0 45px}
+.graph{isolation:isolate;position:relative;overflow:hidden;border-radius:19px;border:1px solid #243752;background:linear-gradient(110deg,#091d29a8,#081327 45%,#10102a9c),#060b15;box-shadow:0 18px 60px #0002}
+.graph:before{content:'';position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#789bce0a 1px,transparent 1px),linear-gradient(90deg,#789bce0a 1px,transparent 1px);background-size:32px 32px}
+.hud{padding:23px 29px 0;align-items:flex-start}
+label,.heading,.axis{font:600 12px var(--mono);color:#9db1c9;letter-spacing:1.65px;text-transform:uppercase;gap:9px}
+.hud label svg{width:19px}
+.total{font:500 21px var(--mono);color:#889eb9;letter-spacing:-1px;margin-top:3px}
+.total strong{font:bold 38px var(--mono);text-shadow:0 0 21px #31ffdf50}
+.total span{font-size:15px;letter-spacing:0}
+.round label{justify-content:flex-end;height:20px;gap:6px}
+.round strong{color:#fff;font-size:15px}
+.segments{gap:6px;margin-top:12px}
+.segments i{height:6px;width:24px;background:#2b3953;border-radius:4px}
+.segments .lit{background:var(--cyan);box-shadow:0 0 8px #2ff5ff77}
+canvas{display:block;width:100%;height:clamp(180px,24vh,265px);margin-top:-19px}
+.axis{justify-content:space-between;gap:16px;margin:14px 29px 21px;font-size:10px;color:#8fa2be}
+.axis span:first-child{color:#57e3df}
+.axis span:last-child{color:#b59bee}
+.axis i{height:6px;flex:1;background:repeating-linear-gradient(90deg,#394961 0 1px,transparent 1px 12px);opacity:.7}
+.intro,.summary{text-align:center;padding:clamp(29px,4.6vh,54px) 0 0}
+h1{font-size:clamp(34px,4vw,52px);letter-spacing:-.052em;line-height:1.13;font-weight:700}
+h2{font-size:30px;line-height:1.22;letter-spacing:-.035em}
+h3{font-size:20px;letter-spacing:-.03em}
+p{color:#a4b3c9;margin:11px 0 0;line-height:1.55}
+.intro p{font-size:17px}
+.facts,.actions{justify-content:center;margin:22px 0 26px}
+.facts span{gap:8px}
+.facts svg{width:17px}
+.facts i{height:14px}
+.primary{font-size:16px;font-weight:700;border-radius:11px;color:#031719;background:var(--cyan);padding:0 24px;min-height:52px;box-shadow:0 5px 28px #19f5ea21;gap:15px;white-space:nowrap}
+.primary:hover{color:#001014;background:#86fff6;box-shadow:0 5px 32px #19f5ea44}
+.primary svg{stroke-width:2.4}
+#start{width:230px;font-size:18px;height:56px}
+.heading{margin:clamp(32px,5vh,56px) 0 18px;gap:18px;justify-content:center;font-size:11px}
+.heading:before,.heading:after{content:'';flex:1;height:1px;background:var(--line)}
+.legend,.banks{display:grid;grid-template-columns:repeat(4,1fr) 1.32fr;gap:12px}
+.t0{--tone:#9facbf}.t1{--tone:#d5deef}.t2{--tone:#53edab}.t3{--tone:#61a8ff}.t4{--tone:#be8aff}.t5{--tone:#ffcf58}
+.tier,article,details,dialog{background:#0c1422;border:1px solid var(--line);border-radius:13px}
+.tier{padding:18px;gap:13px;font-weight:600;font-size:15px;line-height:1.18;min-height:94px}
+.tier,.badge,article button,.matched{color:var(--tone)}
+.tier,article{background:linear-gradient(115deg,color-mix(in srgb,var(--tone) 6%,transparent),transparent),#0a101d;border-color:color-mix(in srgb,var(--tone) 21%,#0c1421)}
+.tier b,.badge b{display:inline-grid;place-items:center;flex:none;width:42px;height:42px;font:700 20px var(--mono);border-radius:11px;background:color-mix(in srgb,var(--tone) 10%,transparent);border:1px solid color-mix(in srgb,var(--tone) 34%,transparent);text-shadow:0 0 14px color-mix(in srgb,var(--tone) 45%,transparent)}
+.tier small{display:block;margin-top:6px;color:#adbad0;font:13px var(--mono)}
+.play,.result{padding:30px 0;min-height:300px}
+.play{max-width:800px;margin:auto}
+.line label,#timer{font:bold 15px var(--mono)}
+#timer.warning{color:#ffb36f}
+.track{background:#233148;border-radius:4px;overflow:hidden;margin:10px 0 23px}
+.track div,#next i{background:var(--cyan);height:4px;transform-origin:left}
+form{gap:12px;margin-top:22px}
+form input,textarea{width:100%;min-width:0;padding:0 17px;background:#0d1726;border:1px solid #344865;border-radius:11px;height:54px;font-size:17px}
+form input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 15px #4cf5ec19}
+#status{min-height:24px;color:#ffb19c;font-size:14px;margin-top:8px}
+.result{min-height:177px;gap:16px;overflow-wrap:anywhere}
+.result label{line-height:1.5}
+.result h2{margin-top:9px}
+.badge{display:inline-flex;font:600 13px Arial;gap:7px;vertical-align:middle;letter-spacing:0}
+.badge b{width:28px;height:28px;font-size:14px;border-radius:7px}
+.badge strong{font:600 13px var(--mono)}
+#next{position:relative;overflow:hidden;min-width:184px}
+#next:disabled{color:#aec1d3;background:#162437;box-shadow:none;cursor:default}
+#next i{position:absolute;bottom:0;left:0;right:0}
+.banks{margin-top:15px;align-items:start}
+article{min-width:0;padding:15px 12px}
+article ul{list-style:none;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+article>ul{margin:14px 0;color:#d4dfec}
+article li:not(.fold){padding:7px 0;border-top:1px solid #ffffff0d}
+article small{display:block;color:var(--muted);font-size:13px;padding-top:5px}
+article button{font-size:13px;min-height:34px}
+.matched{font-weight:bold;background:#ffffff08}
+.matched:before{content:'✓ '}
+.fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s,visibility .28s}
+.fold>div{overflow:hidden}
+.open .fold{grid-template-rows:1fr;visibility:visible}
+.actions{gap:22px}
+details{padding:16px;margin-top:9px}
+details .explorer{margin-top:24px}
+summary{cursor:pointer;line-height:1.85}
+summary .badge{float:right}
+dialog{color:inherit;padding:30px;width:min(90%,510px)}
+dialog::backdrop{background:#020611cd;backdrop-filter:blur(6px)}
+dialog h3{margin-top:18px}
+#close{float:right}
+.stat{margin-top:13px}
+textarea{height:90px;padding:12px;margin-top:18px}
+@media(max-width:950px){
+.tier{flex-direction:column;text-align:center;justify-content:center;padding:12px 5px;font-size:13px;gap:8px}
+.banks{grid-template-columns:repeat(3,1fr)}
+summary .badge{float:none;display:flex}
+}
+@media(max-width:680px){
+nav{height:61px}.brand{font-size:19px}.brand svg{width:26px;margin-right:6px}
+.controls{gap:11px}.controls i,#stats span{display:none}input[type=range]{width:49px;margin-left:-5px}
+main{padding:17px 0 28px}
+.hud{padding:15px 15px 0}.hud label,.heading{font-size:10px;letter-spacing:1px}
+.total{font-size:16px}.total strong{font-size:28px}.total span{font-size:12px}
+.segments{gap:4px}.segments i{width:12px;height:4px}
+canvas{height:145px;margin-top:-6px}
+.axis{margin:11px 12px 15px;font-size:8px;letter-spacing:.6px;gap:6px}
+.intro p,p{font-size:15px}
+h1{font-size:clamp(26px,7vw,34px)}
+h2{font-size:23px}
+.facts{gap:9px;font-size:12px;margin:18px 0 21px}.facts span{gap:4px}.facts svg{width:14px}
+.heading{margin:26px 0 13px}
+.legend,.banks{grid-template-columns:1fr 1fr;gap:8px}
+.tier{min-height:63px;text-align:left;justify-content:flex-start;flex-direction:row;padding:10px}
+.tier b{width:34px;height:34px;font-size:16px}
+.tier small{font-size:11px;margin-top:3px}
+.tier:last-child,article:last-child{grid-column:1/-1}
+.result,.actions{flex-direction:column;align-items:stretch}
+.play,.result{padding:22px 0}
+.primary{padding:0 14px;font-size:14px;gap:6px}
+form{gap:8px}form input{padding:0 10px;font-size:16px}form svg{display:none}
+article{padding:11px 9px}.badge{font-size:12px;gap:4px}
+details .banks{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+h2,h3{font-weight:700}
+.play h2{min-height:2.44em;display:flex;align-items:center}
+.play p{min-height:3.1em;margin-top:4px}
+#stage{min-height:360px}
+@media(min-width:951px) and (max-height:820px){
+nav{height:64px}
+main{padding-top:17px}
+.hud{padding-top:16px}
+canvas{height:clamp(150px,23vh,189px)}
+.axis{margin-top:9px;margin-bottom:14px}
+.intro{padding-top:24px}
+h1{font-size:44px}
+.facts{margin:17px 0 20px}
+.heading{margin:25px 0 13px}
+.tier{min-height:84px;padding:12px}
+}
+@media(max-width:680px){
+.play h2{min-height:3.66em}
+.play p{min-height:4.65em}
+}
+@media(max-height:570px) and (max-width:900px){
+canvas{height:80px}
+.axis{display:none}
+.hud{padding-top:5px}
+main{padding-top:6px}
+.play{padding-top:12px}
+.play h2,.play p{min-height:0}
+}
+</style><body><script>const mods = {"../data/prompts/ai-prompts.json":[
+  {
+    "id": "llms",
+    "category": "Language models",
+    "prompt": "Name an open-weight LLM family.",
+    "constraint": "At least one text model must have downloadable weights. Commercial restrictions are OK. No API-only families.",
+    "answers": [
+      {
+        "name": "Llama",
+        "aliases": [
+          "Meta Llama",
+          "Llama 2",
+          "Llama 3",
+          "Llama 3.1",
+          "Llama 4",
+          "Llama 3.2",
+          "Meta Llama 3",
+          "Llama 3.3"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Mistral",
+        "aliases": [
+          "Mistral AI",
+          "Mistral 7B",
+          "Mistral small"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Gemma",
+        "aliases": [
+          "Google Gemma",
+          "Gemma 2",
+          "Gemma 3",
+          "Gemma 2B"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "DeepSeek",
+        "aliases": [
+          "DeepSeek R1",
+          "DeepSeek V3"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Qwen",
+        "aliases": [
+          "Qwen 2.5",
+          "Qwen3"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Phi",
+        "aliases": [
+          "Microsoft Phi",
+          "Phi 3",
+          "Phi 4"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "GPT-2",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Mixtral",
+        "aliases": [
+          "Mixtral 8x7B"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Falcon",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "BLOOM",
+        "aliases": [
+          "BigScience BLOOM"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "GPT-Neo",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "GPT-J",
+        "aliases": [
+          "GPT J 6B"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Yi",
+        "aliases": [
+          "01 AI Yi"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "GPT-OSS",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "OLMo",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "StarCoder",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Code Llama",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Vicuna",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "OPT",
+        "aliases": [
+          "Meta OPT"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "MPT",
+        "aliases": [
+          "MosaicML MPT"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "GPT-NeoX",
+        "aliases": [
+          "GPT NeoX 20B"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Pythia",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "EleutherAI released checkpoints throughout training."
+      },
+      {
+        "name": "OpenLLaMA",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This project reproduced LLaMA using open training data."
+      },
+      {
+        "name": "RedPajama-INCITE",
+        "aliases": [
+          "INCITE"
+        ],
+        "tier": "Deep",
+        "note": "These models trained on the RedPajama corpus."
+      },
+      {
+        "name": "Dolly",
+        "aliases": [
+          "Dolly 2.0"
+        ],
+        "tier": "Deep",
+        "note": "Databricks fine-tuned Dolly 2.0 on employee-written instructions."
+      },
+      {
+        "name": "StableLM",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Stability AI released this language model series."
+      },
+      {
+        "name": "TinyLlama",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This compact model uses a Llama-style architecture."
+      },
+      {
+        "name": "Cerebras-GPT",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Cerebras trained a series to study compute-optimal scaling."
+      },
+      {
+        "name": "BTLM",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This 3B model supports an 8K context window."
+      },
+      {
+        "name": "OpenELM",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Apple varies the allocation of parameters across layers."
+      },
+      {
+        "name": "SmolLM",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Hugging Face built this family for small devices."
+      },
+      {
+        "name": "Amber",
+        "aliases": [
+          "LLM360 Amber"
+        ],
+        "tier": "One in a Parameter",
+        "note": "LLM360 published training checkpoints and data alongside Amber."
+      },
+      {
+        "name": "OLMoE",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This sparse mixture of experts activates only part of its weights per token."
+      }
+    ]
+  },
+  {
+    "id": "activation",
+    "category": "Neural networks",
+    "prompt": "Name a neural network activation function.",
+    "constraint": "Hidden or output activations count, including gated variants. Exclude losses and normalization layers.",
+    "answers": [
+      {
+        "name": "ReLU",
+        "aliases": [
+          "rectified linear unit"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Sigmoid",
+        "aliases": [
+          "logistic",
+          "logistic sigmoid"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Tanh",
+        "aliases": [
+          "hyperbolic tangent"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Softmax",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Leaky ReLU",
+        "aliases": [
+          "LReLU"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "GELU",
+        "aliases": [
+          "Gaussian error linear unit"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "ELU",
+        "aliases": [
+          "exponential linear unit"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "SiLU",
+        "aliases": [
+          "Swish",
+          "sigmoid linear unit"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Softplus",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "PReLU",
+        "aliases": [
+          "parametric relu"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "SELU",
+        "aliases": [
+          "scaled exponential linear unit"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Mish",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Linear",
+        "aliases": [
+          "Identity"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Softsign",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Hard sigmoid",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Hard Swish",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "SwiGLU",
+        "aliases": [
+          "swish glu"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "ReLU6",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "GLU",
+        "aliases": [
+          "gated linear unit"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Hardtanh",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "CELU",
+        "aliases": [
+          "continuously differentiable ELU"
+        ],
+        "tier": "Deep",
+        "note": "This ELU variant has a continuous derivative for positive alpha."
+      },
+      {
+        "name": "RReLU",
+        "aliases": [
+          "randomized leaky relu"
+        ],
+        "tier": "Deep",
+        "note": "Training samples the slope of the negative branch."
+      },
+      {
+        "name": "GeGLU",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This gated unit uses GELU on its gate branch."
+      },
+      {
+        "name": "Thresholded ReLU",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This passes only inputs above a threshold."
+      },
+      {
+        "name": "LogSigmoid",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This returns the logarithm of the logistic sigmoid."
+      },
+      {
+        "name": "Softshrink",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This zeros small magnitudes and shrinks larger ones."
+      },
+      {
+        "name": "ISRU",
+        "aliases": [
+          "inverse square root unit"
+        ],
+        "tier": "One in a Parameter",
+        "note": "This smooth unit divides its input by a square root."
+      },
+      {
+        "name": "LiSHT",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "It multiplies the input by its hyperbolic tangent."
+      },
+      {
+        "name": "SReLU",
+        "aliases": [
+          "S shaped relu"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Learnable piecewise linear segments form an S shape."
+      },
+      {
+        "name": "Bent identity",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This adds a smooth square-root bend to the identity function."
+      },
+      {
+        "name": "Hardshrink",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Values outside a symmetric dead zone pass through unchanged."
+      },
+      {
+        "name": "Tanhshrink",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This subtracts tanh of the input from the input itself."
+      }
+    ]
+  },
+  {
+    "id": "attention",
+    "category": "Transformers",
+    "prompt": "Name an attention mechanism or variant.",
+    "constraint": "Named attention patterns, scoring rules and optimized attention algorithms count. Exclude generic model names.",
+    "answers": [
+      {
+        "name": "Self-attention",
+        "aliases": [
+          "self"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Cross-attention",
+        "aliases": [
+          "cross"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Multi-head attention",
+        "aliases": [
+          "MHA",
+          "multihead",
+          "multi headed attention"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Scaled dot-product attention",
+        "aliases": [
+          "scaled dot product"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Causal attention",
+        "aliases": [
+          "causal",
+          "masked self attention"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Dot-product attention",
+        "aliases": [
+          "dot product"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "FlashAttention",
+        "aliases": [
+          "FlashAttention 2"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Grouped query attention",
+        "aliases": [
+          "GQA"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Multi-query attention",
+        "aliases": [
+          "MQA"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Additive attention",
+        "aliases": [
+          "Bahdanau attention",
+          "Bahdanau"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Local attention",
+        "aliases": [
+          "local"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Sparse attention",
+        "aliases": [
+          "sparse"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Sliding window attention",
+        "aliases": [
+          "SWA"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Linear attention",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Global attention",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Multi-head latent attention",
+        "aliases": [
+          "MLA"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Window attention",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Multiplicative attention",
+        "aliases": [
+          "Luong attention"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Axial attention",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Attention runs along one tensor axis at a time."
+      },
+      {
+        "name": "Dilated attention",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Spaced connections extend the receptive field."
+      },
+      {
+        "name": "Block sparse attention",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Only selected blocks of the attention matrix are computed."
+      },
+      {
+        "name": "LSH attention",
+        "aliases": [
+          "locality sensitive hashing attention"
+        ],
+        "tier": "Deep",
+        "note": "Reformer groups similar items using hashes."
+      },
+      {
+        "name": "Shifted window attention",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Moving window boundaries enables cross-window communication."
+      },
+      {
+        "name": "Relative position attention",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Scores or values incorporate relative token offsets."
+      },
+      {
+        "name": "FAVOR+",
+        "aliases": [
+          "Performer attention"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Performer approximates softmax attention using positive random features."
+      },
+      {
+        "name": "Nyström attention",
+        "aliases": [
+          "Nystromformer attention"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Landmarks approximate the full attention matrix."
+      },
+      {
+        "name": "Criss-cross attention",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Image positions collect context along their row and column."
+      },
+      {
+        "name": "Talking-Heads attention",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Linear maps mix heads around the softmax operation."
+      },
+      {
+        "name": "Monotonic chunkwise attention",
+        "aliases": [
+          "MoChA"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Local soft attention follows a monotonic alignment."
+      },
+      {
+        "name": "Neighborhood attention",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Each query attends to a nearby sliding neighborhood."
+      }
+    ]
+  },
+  {
+    "id": "norm",
+    "category": "Normalization",
+    "prompt": "Name a normalization technique used in deep learning.",
+    "constraint": "Include feature, weight and input normalization or named norm placement. Exclude dropout and clipping.",
+    "answers": [
+      {
+        "name": "Batch normalization",
+        "aliases": [
+          "BatchNorm",
+          "BN"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Layer normalization",
+        "aliases": [
+          "LayerNorm",
+          "LN"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Group normalization",
+        "aliases": [
+          "GroupNorm",
+          "GN"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Instance normalization",
+        "aliases": [
+          "InstanceNorm",
+          "IN"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "RMSNorm",
+        "aliases": [
+          "root mean square layer normalization",
+          "root mean square normalization"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Min-max scaling",
+        "aliases": [
+          "min max normalization"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Weight normalization",
+        "aliases": [
+          "WeightNorm"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Spectral normalization",
+        "aliases": [
+          "SpectralNorm"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "L2 normalization",
+        "aliases": [
+          "unit norm"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Z-score normalization",
+        "aliases": [
+          "standardization"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Pre-Norm",
+        "aliases": [
+          "pre layer norm"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Post-Norm",
+        "aliases": [
+          "post layer norm"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Local response normalization",
+        "aliases": [
+          "LRN"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Adaptive instance normalization",
+        "aliases": [
+          "AdaIN"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "SyncBatchNorm",
+        "aliases": [
+          "synchronized batch normalization"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "L1 normalization",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Batch renormalization",
+        "aliases": [
+          "Batch Renorm"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Conditional batch normalization",
+        "aliases": [
+          "CBN"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Switchable normalization",
+        "aliases": [
+          "SwitchNorm"
+        ],
+        "tier": "Deep",
+        "note": "This learns to mix statistics from multiple normalizers."
+      },
+      {
+        "name": "Filter response normalization",
+        "aliases": [
+          "FRN"
+        ],
+        "tier": "Deep",
+        "note": "This scales each channel using its uncentered second moment."
+      },
+      {
+        "name": "Ghost batch normalization",
+        "aliases": [
+          "Ghost BatchNorm"
+        ],
+        "tier": "Deep",
+        "note": "Virtual smaller batches supply the statistics."
+      },
+      {
+        "name": "Conditional instance normalization",
+        "aliases": [
+          "CIN"
+        ],
+        "tier": "Deep",
+        "note": "Condition-specific affine parameters modulate normalized features."
+      },
+      {
+        "name": "SPADE",
+        "aliases": [
+          "spatially adaptive denormalization",
+          "spatially adaptive normalization"
+        ],
+        "tier": "Deep",
+        "note": "Spatial inputs control the affine modulation."
+      },
+      {
+        "name": "ZCA whitening",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This decorrelates features while preserving their original orientation as closely as possible."
+      },
+      {
+        "name": "PowerNorm",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This Transformer normalization uses a running quadratic mean."
+      },
+      {
+        "name": "ScaleNorm",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This rescales vectors to a learned length."
+      },
+      {
+        "name": "FixNorm",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This constrains word embedding vectors to a fixed length."
+      },
+      {
+        "name": "Weight standardization",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This standardizes weights within output channels."
+      },
+      {
+        "name": "Decorrelated batch normalization",
+        "aliases": [
+          "DBN"
+        ],
+        "tier": "One in a Parameter",
+        "note": "This whitens activations using batch statistics."
+      },
+      {
+        "name": "PairNorm",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This graph normalization counters collapse of distances between nodes."
+      }
+    ]
+  },
+  {
+    "id": "optim",
+    "category": "Optimization",
+    "prompt": "Name an optimizer or learning rate schedule.",
+    "constraint": "Include named gradient optimizers and learning rate schedules. Exclude loss functions.",
+    "answers": [
+      {
+        "name": "Adam",
+        "aliases": [
+          "Adaptive Moment Estimation"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "AdamW",
+        "aliases": [
+          "Adam with decoupled weight decay"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "SGD",
+        "aliases": [
+          "stochastic gradient descent"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "RMSprop",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Adagrad",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Gradient descent",
+        "aliases": [
+          "GD",
+          "batch gradient descent"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Momentum",
+        "aliases": [
+          "SGD with momentum"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Nesterov",
+        "aliases": [
+          "NAG",
+          "Nesterov accelerated gradient"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Adadelta",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Cosine annealing",
+        "aliases": [
+          "cosine decay"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Step decay",
+        "aliases": [
+          "StepLR"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Exponential decay",
+        "aliases": [
+          "ExponentialLR"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Lion",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Adafactor",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "LAMB",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Adamax",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "NAdam",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "OneCycleLR",
+        "aliases": [
+          "one cycle"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "ReduceLROnPlateau",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "RAdam",
+        "aliases": [
+          "rectified adam"
+        ],
+        "tier": "Deep",
+        "note": "This rectifies variance in Adam’s adaptive learning rate."
+      },
+      {
+        "name": "Lookahead",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Slow weights periodically move toward fast weights."
+      },
+      {
+        "name": "AMSGrad",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This tracks a running maximum of second moment estimates."
+      },
+      {
+        "name": "AdaBelief",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "The second moment uses gradient prediction errors."
+      },
+      {
+        "name": "LARS",
+        "aliases": [
+          "layer wise adaptive rate scaling"
+        ],
+        "tier": "Deep",
+        "note": "Relative weight and gradient norms guide layerwise learning rates."
+      },
+      {
+        "name": "SGDR",
+        "aliases": [
+          "stochastic gradient descent with warm restarts"
+        ],
+        "tier": "Deep",
+        "note": "The learning rate restarts after each cosine annealing cycle."
+      },
+      {
+        "name": "Shampoo",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This optimizer preconditions gradients along tensor dimensions."
+      },
+      {
+        "name": "Yogi",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Signed updates control growth of the second moment estimate."
+      },
+      {
+        "name": "AdaBound",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Dynamic bounds constrain adaptive learning rates."
+      },
+      {
+        "name": "Rprop",
+        "aliases": [
+          "resilient backpropagation"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Gradient signs control per-weight step changes."
+      },
+      {
+        "name": "NovoGrad",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This uses layerwise second moment estimates."
+      },
+      {
+        "name": "Adan",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This optimizer incorporates gradient differences into adaptive updates."
+      }
+    ]
+  },
+  {
+    "id": "eval",
+    "category": "Evaluation",
+    "prompt": "Name an AI benchmark or evaluation suite.",
+    "constraint": "Named evaluation datasets, tests and suites count. Exclude standalone metrics like accuracy.",
+    "answers": [
+      {
+        "name": "MMLU",
+        "aliases": [
+          "massive multitask language understanding"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "ImageNet",
+        "aliases": [
+          "ILSVRC"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "HumanEval",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "GSM8K",
+        "aliases": [
+          "grade school math 8k"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "GLUE",
+        "aliases": [
+          "general language understanding evaluation"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "SQuAD",
+        "aliases": [
+          "Stanford question answering dataset"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "MNIST",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "HellaSwag",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "SuperGLUE",
+        "aliases": [
+          "super general language understanding evaluation"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "BIG-Bench",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "MATH",
+        "aliases": [
+          "hendrycks math"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "CIFAR-10",
+        "aliases": [
+          "CIFAR10 dataset"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "COCO",
+        "aliases": [
+          "MS COCO",
+          "Microsoft COCO"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "SWE-bench",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "TruthfulQA",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "WinoGrande",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "ARC",
+        "aliases": [
+          "AI2 reasoning challenge"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "GPQA",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "MBPP",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "MMLU-Pro",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "LAMBADA",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "BoolQ",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Models answer yes or no using a passage."
+      },
+      {
+        "name": "PIQA",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Questions test everyday physical reasoning."
+      },
+      {
+        "name": "DROP",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Models perform discrete reasoning over paragraphs."
+      },
+      {
+        "name": "BBH",
+        "aliases": [
+          "BIG Bench Hard"
+        ],
+        "tier": "Deep",
+        "note": "This subset collects challenging BIG-Bench tasks."
+      },
+      {
+        "name": "WMT",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Shared translation tasks compare machine translation systems."
+      },
+      {
+        "name": "VQAv2",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Complementary images help reduce language biases."
+      },
+      {
+        "name": "HANS",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This tests shortcuts in natural language inference."
+      },
+      {
+        "name": "WSC",
+        "aliases": [
+          "Winograd schema challenge"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Ambiguous pronouns test commonsense reasoning."
+      },
+      {
+        "name": "QuAC",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Dialogues test contextual question answering."
+      },
+      {
+        "name": "ReCoRD",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Passage-based cloze queries test commonsense reading."
+      },
+      {
+        "name": "MultiRC",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Questions can have several correct answers across sentences."
+      },
+      {
+        "name": "COPA",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Models choose plausible causes or effects."
+      }
+    ]
+  },
+  {
+    "id": "gen",
+    "category": "Generative AI",
+    "prompt": "Name an image, video or audio generator.",
+    "constraint": "Named generative models and generation systems count. Exclude generic architectures and editing apps.",
+    "answers": [
+      {
+        "name": "Stable Diffusion",
+        "aliases": [
+          "SD",
+          "Stable Diffusion 1.5"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "DALL-E",
+        "aliases": [
+          "Dall e 2",
+          "Dall e 3",
+          "OpenAI DALL E"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Midjourney",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Sora",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Veo",
+        "aliases": [
+          "Veo 3"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Suno",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Imagen",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Runway Gen-3",
+        "aliases": [
+          "Gen 3 Alpha",
+          "Runway"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "FLUX",
+        "aliases": [
+          "Flux 1"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Udio",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Adobe Firefly",
+        "aliases": [
+          "Firefly"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "SDXL",
+        "aliases": [
+          "stable diffusion XL"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "MusicGen",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Stable Video Diffusion",
+        "aliases": [
+          "SVD"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "AudioGen",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Jukebox",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Pika",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Kling",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "WaveNet",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Riffusion",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This system generates spectrogram images to make music."
+      },
+      {
+        "name": "AudioLDM",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This generates audio through latent diffusion."
+      },
+      {
+        "name": "Parti",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Google framed image synthesis as autoregressive token generation."
+      },
+      {
+        "name": "Make-A-Video",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Meta used unpaired videos to learn motion."
+      },
+      {
+        "name": "VideoPoet",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This language model generates multiple media types."
+      },
+      {
+        "name": "StyleGAN",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Style inputs control synthesis at different scales."
+      },
+      {
+        "name": "Dance Diffusion",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This project applies diffusion directly to audio waveforms."
+      },
+      {
+        "name": "SampleRNN",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Hierarchical recurrent modules generate raw audio."
+      },
+      {
+        "name": "Muse",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Masked token prediction drives text-to-image synthesis."
+      },
+      {
+        "name": "Phenaki",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This model generates videos from sequences of prompts."
+      },
+      {
+        "name": "CogVideo",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This early Transformer generates video from text."
+      },
+      {
+        "name": "VALL-E",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Neural codec tokens support zero-shot speech synthesis."
+      }
+    ]
+  },
+  {
+    "id": "rl",
+    "category": "Reinforcement learning",
+    "prompt": "Name a reinforcement learning algorithm.",
+    "constraint": "Named control, prediction or policy optimization methods count. Exclude environments and reward metrics.",
+    "answers": [
+      {
+        "name": "Q-learning",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "PPO",
+        "aliases": [
+          "proximal policy optimization",
+          "proximal policy optimisation"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "DQN",
+        "aliases": [
+          "deep Q network",
+          "deep Q learning",
+          "deep q networks"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "SARSA",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "REINFORCE",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Actor-Critic",
+        "aliases": [
+          "AC"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "A2C",
+        "aliases": [
+          "advantage actor critic"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "A3C",
+        "aliases": [
+          "asynchronous advantage actor critic"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "SAC",
+        "aliases": [
+          "soft actor critic",
+          "soft actor critic algorithm"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "DDPG",
+        "aliases": [
+          "deep deterministic policy gradient"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "TRPO",
+        "aliases": [
+          "trust region policy optimization"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Policy gradient",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "TD3",
+        "aliases": [
+          "twin delayed DDPG"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Double DQN",
+        "aliases": [
+          "DDQN"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Rainbow",
+        "aliases": [
+          "Rainbow DQN"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Dueling DQN",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Expected SARSA",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "TD learning",
+        "aliases": [
+          "temporal difference learning"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "C51",
+        "aliases": [
+          "categorical DQN"
+        ],
+        "tier": "Deep",
+        "note": "It models a return distribution on a fixed categorical support."
+      },
+      {
+        "name": "QR-DQN",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Quantile regression estimates the return distribution."
+      },
+      {
+        "name": "IMPALA",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Distributed actors send trajectories to a central learner."
+      },
+      {
+        "name": "Dyna-Q",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Real experience and model-generated transitions both update Q values."
+      },
+      {
+        "name": "Monte Carlo control",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Sampled episode returns guide policy improvement."
+      },
+      {
+        "name": "TD lambda",
+        "aliases": [
+          "TDλ"
+        ],
+        "tier": "Deep",
+        "note": "Eligibility traces blend multiple prediction horizons."
+      },
+      {
+        "name": "Retrace",
+        "aliases": [
+          "Retrace lambda"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Truncated importance weights stabilize off-policy return estimates."
+      },
+      {
+        "name": "V-trace",
+        "aliases": [
+          "v trace returns"
+        ],
+        "tier": "One in a Parameter",
+        "note": "This corrects policy lag in IMPALA."
+      },
+      {
+        "name": "ACER",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Actor-critic updates reuse past experience."
+      },
+      {
+        "name": "R2D2",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Distributed replay trains recurrent Q networks."
+      },
+      {
+        "name": "IQN",
+        "aliases": [
+          "implicit quantile networks"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Sampled quantile levels condition a return predictor."
+      },
+      {
+        "name": "CQL",
+        "aliases": [
+          "conservative Q learning",
+          "conservative q learning"
+        ],
+        "tier": "One in a Parameter",
+        "note": "This offline method penalizes overly optimistic values."
+      }
+    ]
+  },
+  {
+    "id": "labs",
+    "category": "Research labs",
+    "prompt": "Name an AI research lab or organization.",
+    "constraint": "Include companies developing AI models, nonprofit research groups and university labs. Exclude individual researchers.",
+    "answers": [
+      {
+        "name": "OpenAI",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Google DeepMind",
+        "aliases": [
+          "DeepMind",
+          "Google"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Anthropic",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Meta AI",
+        "aliases": [
+          "Meta",
+          "FAIR"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Microsoft Research",
+        "aliases": [
+          "Microsoft"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "xAI",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Mistral AI",
+        "aliases": [
+          "Mistral"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "DeepSeek",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Hugging Face",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "NVIDIA",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Cohere",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Stability AI",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Google Brain",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Allen Institute for AI",
+        "aliases": [
+          "AI2",
+          "Allen AI"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "EleutherAI",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "LAION",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Baidu",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Alibaba",
+        "aliases": [
+          "Qwen Team"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "AI21 Labs",
+        "aliases": [
+          "AI21"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "IBM Research",
+        "aliases": [
+          "IBM"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Mila",
+        "aliases": [
+          "Quebec AI Institute"
+        ],
+        "tier": "Deep",
+        "note": "This Montreal institute specializes in learning algorithms."
+      },
+      {
+        "name": "BAIR",
+        "aliases": [
+          "Berkeley AI Research"
+        ],
+        "tier": "Deep",
+        "note": "This lab connects AI researchers at UC Berkeley."
+      },
+      {
+        "name": "MIT CSAIL",
+        "aliases": [
+          "CSAIL",
+          "MIT Computer Science and Artificial Intelligence Laboratory"
+        ],
+        "tier": "Deep",
+        "note": "This MIT lab spans computer science and AI."
+      },
+      {
+        "name": "Stanford HAI",
+        "aliases": [
+          "HAI",
+          "Stanford Institute for Human Centered AI"
+        ],
+        "tier": "Deep",
+        "note": "This institute studies human-centered AI."
+      },
+      {
+        "name": "Toyota Research Institute",
+        "aliases": [
+          "TRI"
+        ],
+        "tier": "Deep",
+        "note": "Research includes robotics and automated driving."
+      },
+      {
+        "name": "Sakana AI",
+        "aliases": [
+          "Sakana"
+        ],
+        "tier": "Deep",
+        "note": "This Tokyo lab explores nature-inspired AI."
+      },
+      {
+        "name": "RIKEN AIP",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This Japanese center studies advanced intelligence technologies."
+      },
+      {
+        "name": "IDSIA",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This Swiss institute has a long history of recurrent network research."
+      },
+      {
+        "name": "DFKI",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This German research center focuses on applied AI."
+      },
+      {
+        "name": "Amii",
+        "aliases": [
+          "Alberta Machine Intelligence Institute"
+        ],
+        "tier": "One in a Parameter",
+        "note": "This Edmonton institute studies machine intelligence."
+      },
+      {
+        "name": "Vector Institute",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This Toronto institute conducts machine learning research."
+      },
+      {
+        "name": "ELLIS",
+        "aliases": [
+          "European Laboratory for Learning and Intelligent Systems"
+        ],
+        "tier": "One in a Parameter",
+        "note": "This European network connects machine learning research groups."
+      }
+    ]
+  },
+  {
+    "id": "tools",
+    "category": "ML systems",
+    "prompt": "Name a machine learning framework, compiler or inference engine.",
+    "constraint": "Include model training libraries and runtimes. Exclude programming languages and hardware.",
+    "answers": [
+      {
+        "name": "PyTorch",
+        "aliases": [
+          "torch"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "TensorFlow",
+        "aliases": [
+          "TF"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Keras",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "JAX",
+        "aliases": [
+          "google jax"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "scikit-learn",
+        "aliases": [
+          "sklearn"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Hugging Face Transformers",
+        "aliases": [
+          "transformers"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "ONNX Runtime",
+        "aliases": [
+          "ORT"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "TensorRT",
+        "aliases": [
+          "NVIDIA TensorRT"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "vLLM",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "llama.cpp",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "XGBoost",
+        "aliases": [
+          "extreme gradient boosting"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Caffe",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Ollama",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Apache TVM",
+        "aliases": [
+          "TVM"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "OpenVINO",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "MXNet",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Theano",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Triton",
+        "aliases": [
+          "OpenAI Triton"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "XLA",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "LightGBM",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "tinygrad",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This compact framework includes its own tensor compiler."
+      },
+      {
+        "name": "ncnn",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Tencent designed this inference framework for mobile devices."
+      },
+      {
+        "name": "MNN",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Alibaba built this lightweight inference engine."
+      },
+      {
+        "name": "TensorFlow Lite",
+        "aliases": [
+          "TFLite",
+          "LiteRT"
+        ],
+        "tier": "Deep",
+        "note": "This runtime targets on-device inference."
+      },
+      {
+        "name": "PaddlePaddle",
+        "aliases": [
+          "Paddle"
+        ],
+        "tier": "Deep",
+        "note": "Baidu developed this deep learning framework."
+      },
+      {
+        "name": "MLX",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Apple designed this array framework for Apple silicon."
+      },
+      {
+        "name": "IREE",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This MLIR-based compiler and runtime targets heterogeneous hardware."
+      },
+      {
+        "name": "Glow",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This compiler lowers neural graphs to hardware-specific code."
+      },
+      {
+        "name": "Tengine",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This inference engine targets embedded devices."
+      },
+      {
+        "name": "Chainer",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This framework popularized define-by-run neural networks."
+      },
+      {
+        "name": "DyNet",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This toolkit builds computation graphs dynamically."
+      },
+      {
+        "name": "CNTK",
+        "aliases": [
+          "Microsoft Cognitive Toolkit"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Microsoft released this toolkit for deep learning."
+      }
+    ]
+  },
+  {
+    "id": "vision",
+    "category": "Computer vision",
+    "prompt": "Name a neural architecture used in computer vision.",
+    "constraint": "Named networks and architectural families count. Exclude datasets and training methods.",
+    "answers": [
+      {
+        "name": "CNN",
+        "aliases": [
+          "convolutional neural network",
+          "ConvNet"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "ResNet",
+        "aliases": [
+          "ResNet50",
+          "ResNet18",
+          "Residual Network",
+          "ResNet 101"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "VGG",
+        "aliases": [
+          "VGG16",
+          "VGG19"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "AlexNet",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "YOLO",
+        "aliases": [
+          "YOLOv8"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Vision Transformer",
+        "aliases": [
+          "ViT",
+          "vision transformers"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "LeNet",
+        "aliases": [
+          "LeNet5"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "U-Net",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Inception",
+        "aliases": [
+          "GoogLeNet",
+          "Inception v3"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "MobileNet",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "EfficientNet",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "DenseNet",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Swin Transformer",
+        "aliases": [
+          "Swin"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Faster R-CNN",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Mask R-CNN",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "R-CNN",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "ConvNeXt",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "DETR",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "SSD",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Xception",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Depthwise separable convolutions replace Inception modules."
+      },
+      {
+        "name": "SqueezeNet",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Fire modules reduce parameter counts."
+      },
+      {
+        "name": "ShuffleNet",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Channel shuffling mixes information between groups."
+      },
+      {
+        "name": "ResNeXt",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Parallel transformations introduce cardinality as a design choice."
+      },
+      {
+        "name": "NASNet",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Architecture search discovers reusable cells."
+      },
+      {
+        "name": "ZFNet",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This AlexNet successor used visualizations to refine its design."
+      },
+      {
+        "name": "DLA",
+        "aliases": [
+          "deep layer aggregation"
+        ],
+        "tier": "One in a Parameter",
+        "note": "This network recursively aggregates features across depths."
+      },
+      {
+        "name": "RegNet",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "A parameterized design space organizes network widths."
+      },
+      {
+        "name": "MnasNet",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Architecture search incorporates mobile inference latency."
+      },
+      {
+        "name": "GhostNet",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Cheap operations generate additional feature maps."
+      },
+      {
+        "name": "FractalNet",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Recursive expansion creates paths of different lengths."
+      },
+      {
+        "name": "Highway Network",
+        "aliases": [
+          "HighwayNet"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Gates control how much information bypasses transformations."
+      }
+    ]
+  },
+  {
+    "id": "tuning",
+    "category": "Post-training",
+    "prompt": "Name a model alignment or fine-tuning method.",
+    "constraint": "Include preference objectives, policy optimization and parameter-efficient tuning. Exclude datasets and prompting alone.",
+    "answers": [
+      {
+        "name": "RLHF",
+        "aliases": [
+          "reinforcement learning from human feedback"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "LoRA",
+        "aliases": [
+          "low rank adaptation"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "SFT",
+        "aliases": [
+          "supervised fine tuning"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "DPO",
+        "aliases": [
+          "direct preference optimization",
+          "direct preference optimisation"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "QLoRA",
+        "aliases": [
+          "quantized lora"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Instruction tuning",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "PPO",
+        "aliases": [
+          "proximal policy optimization",
+          "proximal policy optimisation"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "RLAIF",
+        "aliases": [
+          "reinforcement learning from AI feedback"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Full fine-tuning",
+        "aliases": [
+          "full parameter fine tuning"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Prompt tuning",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Prefix tuning",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Adapter tuning",
+        "aliases": [
+          "adapters"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Constitutional AI",
+        "aliases": [
+          "CAI"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "GRPO",
+        "aliases": [
+          "group relative policy optimization"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "PEFT",
+        "aliases": [
+          "parameter efficient fine tuning"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Knowledge distillation",
+        "aliases": [
+          "distillation"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Reward modeling",
+        "aliases": [
+          "reward modelling"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Rejection sampling fine tuning",
+        "aliases": [
+          "RFT"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "ORPO",
+        "aliases": [
+          "odds ratio preference optimization"
+        ],
+        "tier": "Deep",
+        "note": "An odds ratio term augments supervised training."
+      },
+      {
+        "name": "KTO",
+        "aliases": [
+          "Kahneman Tversky optimization"
+        ],
+        "tier": "Deep",
+        "note": "This method learns from binary desirability feedback."
+      },
+      {
+        "name": "IPO",
+        "aliases": [
+          "identity preference optimization"
+        ],
+        "tier": "Deep",
+        "note": "This objective targets a finite preference margin."
+      },
+      {
+        "name": "SimPO",
+        "aliases": [
+          "simple preference optimization"
+        ],
+        "tier": "Deep",
+        "note": "Length-normalized log probabilities serve as implicit rewards."
+      },
+      {
+        "name": "DoRA",
+        "aliases": [
+          "weight decomposed low rank adaptation"
+        ],
+        "tier": "Deep",
+        "note": "Weight magnitude and direction are adapted separately."
+      },
+      {
+        "name": "BitFit",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Only bias terms are updated in its standard form."
+      },
+      {
+        "name": "IA3",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Learned vectors rescale internal activations."
+      },
+      {
+        "name": "AdaLoRA",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "An adaptive budget distributes rank across weights."
+      },
+      {
+        "name": "VeRA",
+        "aliases": [
+          "vector based random matrix adaptation"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Scaling vectors adapt shared frozen random matrices."
+      },
+      {
+        "name": "RRHF",
+        "aliases": [
+          "rank responses to align language models with human feedback"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Ranking losses encourage agreement with preference orderings."
+      },
+      {
+        "name": "LoHa",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Hadamard products combine low-rank updates."
+      },
+      {
+        "name": "ReLoRA",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Training periodically merges low-rank updates into the model weights."
+      }
+    ]
+  },
+  {
+    "id": "tokens",
+    "category": "Representations",
+    "prompt": "Name a tokenizer, embedding or positional encoding scheme.",
+    "constraint": "Include named tokenization algorithms, libraries and vector representations. Exclude standalone language models.",
+    "answers": [
+      {
+        "name": "BPE",
+        "aliases": [
+          "byte pair encoding"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "WordPiece",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "SentencePiece",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Word2Vec",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "GloVe",
+        "aliases": [
+          "global vectors for word representation"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "One-hot encoding",
+        "aliases": [
+          "onehot"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "RoPE",
+        "aliases": [
+          "rotary position embedding",
+          "rotary positional embeddings",
+          "rotary positional encoding",
+          "rotary embeddings",
+          "rotary positional embedding"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "FastText",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Unigram",
+        "aliases": [
+          "unigram language model"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Sinusoidal positional encoding",
+        "aliases": [
+          "sinusoidal"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "tiktoken",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "TF-IDF",
+        "aliases": [
+          "term frequency inverse document frequency"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "ALiBi",
+        "aliases": [
+          "attention with linear biases"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Doc2Vec",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "ELMo",
+        "aliases": [
+          "embeddings from language models"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Byte-level BPE",
+        "aliases": [
+          "BBPE"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Learned positional embeddings",
+        "aliases": [
+          "absolute learned position embeddings"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Bag of words",
+        "aliases": [
+          "BoW"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "CBOW",
+        "aliases": [
+          "continuous bag of words",
+          "continuous bag of words model"
+        ],
+        "tier": "Deep",
+        "note": "Context words predict a target word."
+      },
+      {
+        "name": "Skip-gram",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "A center word predicts nearby words."
+      },
+      {
+        "name": "BPE dropout",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Randomly skipping merges generates alternative segmentations."
+      },
+      {
+        "name": "T5 relative position bias",
+        "aliases": [
+          "T5 bias"
+        ],
+        "tier": "Deep",
+        "note": "Distances are bucketed into learned attention biases."
+      },
+      {
+        "name": "xPos",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Position-dependent scaling extends rotary embeddings."
+      },
+      {
+        "name": "Position interpolation",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Position indices are compressed to extend context."
+      },
+      {
+        "name": "YaRN",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Frequency-dependent interpolation extends rotary context windows."
+      },
+      {
+        "name": "LongRoPE",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Nonuniform interpolation factors vary across embedding dimensions."
+      },
+      {
+        "name": "Swivel",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This learns embeddings from co-occurrence submatrices."
+      },
+      {
+        "name": "Sent2Vec",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This learns sentence vectors using word and n-gram features."
+      },
+      {
+        "name": "BPEmb",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "These multilingual subword embeddings use byte-pair encoding."
+      },
+      {
+        "name": "Morfessor",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This toolkit learns morphological segmentations from text."
+      }
+    ]
+  },
+  {
+    "id": "hardware",
+    "category": "AI hardware",
+    "prompt": "Name an AI accelerator or a quantization format.",
+    "constraint": "Specific chips, accelerator families and low-precision number formats count. Exclude software and file containers.",
+    "answers": [
+      {
+        "name": "GPU",
+        "aliases": [
+          "graphics processing unit"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "TPU",
+        "aliases": [
+          "tensor processing unit",
+          "Google TPU"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "NPU",
+        "aliases": [
+          "neural processing unit"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "H100",
+        "aliases": [
+          "Nvidia H100"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "A100",
+        "aliases": [
+          "Nvidia A100"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "INT8",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "INT4",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "FP8",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "B200",
+        "aliases": [
+          "Nvidia B200"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "H200",
+        "aliases": [
+          "Nvidia H200"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Google TPU v4",
+        "aliases": [
+          "TPU v4"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Apple Neural Engine",
+        "aliases": [
+          "ANE"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "V100",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "MI300X",
+        "aliases": [
+          "AMD MI300X"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "AWS Trainium",
+        "aliases": [
+          "Trainium",
+          "Amazon Trainium"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "AWS Inferentia",
+        "aliases": [
+          "Inferentia"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Intel Gaudi",
+        "aliases": [
+          "Gaudi",
+          "Habana Gaudi"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "NF4",
+        "aliases": [
+          "normal float 4"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "FP4",
+        "aliases": [],
+        "tier": "Rare"
+      },
+      {
+        "name": "Graphcore IPU",
+        "aliases": [
+          "IPU"
+        ],
+        "tier": "Deep",
+        "note": "Graphcore distributes computation across many tiles."
+      },
+      {
+        "name": "Cerebras WSE",
+        "aliases": [
+          "WSE",
+          "wafer scale engine"
+        ],
+        "tier": "Deep",
+        "note": "Cerebras builds this processor at wafer scale."
+      },
+      {
+        "name": "Groq LPU",
+        "aliases": [
+          "LPU"
+        ],
+        "tier": "Deep",
+        "note": "This inference processor relies on compiler scheduling."
+      },
+      {
+        "name": "Tesla Dojo D1",
+        "aliases": [
+          "D1"
+        ],
+        "tier": "Deep",
+        "note": "Tesla designed this training chip for Dojo."
+      },
+      {
+        "name": "E4M3",
+        "aliases": [
+          "FP8 E4M3"
+        ],
+        "tier": "Deep",
+        "note": "This FP8 layout gives four bits to the exponent."
+      },
+      {
+        "name": "E5M2",
+        "aliases": [
+          "FP8 E5M2"
+        ],
+        "tier": "Deep",
+        "note": "Five exponent bits prioritize range over precision."
+      },
+      {
+        "name": "Q4_K",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This GGML format groups four-bit weights into super-blocks."
+      },
+      {
+        "name": "Q5_K",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This K-quant stores five-bit weight values plus metadata."
+      },
+      {
+        "name": "Q6_K",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This format uses six-bit quantized weight values."
+      },
+      {
+        "name": "Q8_0",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Each block stores signed eight-bit values and a scale."
+      },
+      {
+        "name": "IQ2_XXS",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This compact GGML format uses a codebook near two bits per weight."
+      },
+      {
+        "name": "MXFP4",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Blocks of four-bit floats share an additional scale."
+      }
+    ]
+  },
+  {
+    "id": "classic",
+    "category": "Foundations",
+    "prompt": "Name a classic machine learning algorithm.",
+    "constraint": "Include pre-2010 classification, regression, clustering and dimensionality reduction methods. Exclude metrics.",
+    "answers": [
+      {
+        "name": "Linear regression",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Logistic regression",
+        "aliases": [
+          "logit regression"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "Decision tree",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "Random forest",
+        "aliases": [],
+        "tier": "Common"
+      },
+      {
+        "name": "K-means",
+        "aliases": [
+          "k means clustering"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "SVM",
+        "aliases": [
+          "support vector machine"
+        ],
+        "tier": "Common"
+      },
+      {
+        "name": "KNN",
+        "aliases": [
+          "k nearest neighbors",
+          "k nearest neighbours"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Naive Bayes",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "PCA",
+        "aliases": [
+          "principal component analysis",
+          "principal components analysis"
+        ],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "AdaBoost",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Gradient boosting",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "Hierarchical clustering",
+        "aliases": [],
+        "tier": "Uncommon"
+      },
+      {
+        "name": "DBSCAN",
+        "aliases": [
+          "density based spatial clustering of applications with noise"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Lasso",
+        "aliases": [
+          "lasso regression"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Ridge regression",
+        "aliases": [
+          "ridge"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Gaussian mixture model",
+        "aliases": [
+          "GMM",
+          "Gaussian mixture models"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Linear discriminant analysis",
+        "aliases": [
+          "LDA"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "t-SNE",
+        "aliases": [
+          "t distributed stochastic neighbor embedding"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Expectation maximization",
+        "aliases": [
+          "EM"
+        ],
+        "tier": "Rare"
+      },
+      {
+        "name": "Mean shift",
+        "aliases": [
+          "mean shift clustering"
+        ],
+        "tier": "Deep",
+        "note": "Candidate centers move toward local density peaks."
+      },
+      {
+        "name": "Spectral clustering",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Eigenvectors of a graph matrix guide clustering."
+      },
+      {
+        "name": "Isomap",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Graph distances approximate geodesics along a manifold."
+      },
+      {
+        "name": "CART",
+        "aliases": [
+          "classification and regression trees"
+        ],
+        "tier": "Deep",
+        "note": "Binary splits construct classification or regression trees."
+      },
+      {
+        "name": "C4.5",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "This decision tree algorithm uses gain ratio."
+      },
+      {
+        "name": "ID3",
+        "aliases": [],
+        "tier": "Deep",
+        "note": "Information gain guides recursive feature selection."
+      },
+      {
+        "name": "BIRCH",
+        "aliases": [
+          "balanced iterative reducing and clustering using hierarchies"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Clustering feature trees summarize large datasets."
+      },
+      {
+        "name": "OPTICS",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "An ordering reveals density structure across scales."
+      },
+      {
+        "name": "Affinity propagation",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "Messages between points select representative exemplars."
+      },
+      {
+        "name": "Locally linear embedding",
+        "aliases": [
+          "LLE"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Local reconstruction weights survive dimensionality reduction."
+      },
+      {
+        "name": "Sammon mapping",
+        "aliases": [],
+        "tier": "One in a Parameter",
+        "note": "This projection emphasizes preserving short distances."
+      },
+      {
+        "name": "PAM",
+        "aliases": [
+          "partitioning around medoids"
+        ],
+        "tier": "One in a Parameter",
+        "note": "Swaps refine a set of representative observations."
+      }
+    ]
+  }
+]}
+function require(path) { return mods[path] }
+(function(exports){"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.Sound = void 0;
+class Sound {
+    constructor() {
+        this.muted = false;
+        this.volume = .45;
+    }
+    init() {
+        try {
+            if (!this.ctx) {
+                this.ctx = new AudioContext();
+                this.gain = this.ctx.createGain();
+                this.gain.connect(this.ctx.destination);
+                this.update();
+            }
+            void this.ctx.resume().catch(() => { });
+        }
+        catch { }
+    }
+    close() {
+        void this.ctx?.close();
+    }
+    update() {
+        if (this.ctx && this.gain)
+            this.gain.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, .012);
+    }
+    play(effect) {
+        const c = this.ctx, out = this.gain;
+        if (!c || !out || this.muted)
+            return;
+        function tone(hz, d = .35, delay = 0, vol = .18, end = hz, attack = .012) {
+            const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + delay;
+            o.frequency.setValueAtTime(hz, t).exponentialRampToValueAtTime(end, t + d);
+            g.gain.setValueAtTime(0, t).linearRampToValueAtTime(vol, t + attack).exponentialRampToValueAtTime(.0001, t + d);
+            o.connect(g).connect(out);
+            o.start(t);
+            o.stop(t + d);
+        }
+        if (effect === 'start')
+            return tone(660, .42, 0, .14, 880);
+        if (effect === 'error')
+            return tone(150, .16, 0, .28, 58);
+        if (effect === 'tick')
+            return tone(960, .065, 0, .09);
+        if (effect === 'ready')
+            return tone(1175, .35, 0, .09);
+        if (!effect)
+            return tone(360, .62, 0, .18, 90);
+        const notes = [[], [784], [587, 880], [523, 659, 784], [294, 440, 587, 740, 880], [262, 392, 523, 659, 784, 1047, 1319, 1568]];
+        notes[effect].forEach((f, i) => tone(f, .4 + effect * .13, i * .085, .16));
+        if (effect >= 3)
+            tone(180, .55, 0, .085, 1100);
+        if (effect === 5)
+            tone(65, 1.8, 0, .32, 65, .28);
+        if (effect === 4) {
+            const b = c.createBuffer(1, c.sampleRate, c.sampleRate), v = b.getChannelData(0);
+            for (let i = 0; i < v.length; i++)
+                v[i] = (Math.random() - .5) * Math.sin(Math.PI * i / v.length) * .16;
+            const s = c.createBufferSource(), f = c.createBiquadFilter();
+            s.buffer = b;
+            f.type = 'bandpass';
+            f.frequency.setValueAtTime(300, c.currentTime).exponentialRampToValueAtTime(3200, c.currentTime + 1);
+            s.connect(f).connect(out);
+            s.start();
+        }
+    }
+}
+exports.Sound = Sound;
+})(mods["./audio"]={});
+(function(exports){"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.bank = exports.emoji = exports.codes = exports.points = exports.tiers = void 0;
+exports.normalize = normalize;
+exports.distance = distance;
+exports.match = match;
+exports.draw = draw;
+const ai_prompts_json_1 = __importDefault(require("../data/prompts/ai-prompts.json"));
+exports.tiers = ['Miss', 'Common', 'Uncommon', 'Rare', 'Deep', 'One in a Parameter'];
+exports.points = [0, 1, 2, 4, 7, 15];
+exports.codes = ['00', 'L1', 'L2', 'L4', 'L7', '1T'];
+exports.emoji = ['⬛', '⚪', '🟢', '🔵', '🟣', '🟡'];
+exports.bank = ai_prompts_json_1.default;
+function normalize(s) {
+    return s.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^(the|a|an) /, '').replaceAll(' ', '');
+}
+// Full Damerau-Levenshtein, including repeated and overlapping edits.
+function distance(a, b) {
+    const n = a.length, m = b.length, inf = n + m;
+    const d = Array.from({
+        length: n + 2
+    }, () => Array(m + 2).fill(inf));
+    const last = new Map();
+    for (let i = 0; i <= n; i++)
+        d[i + 1][1] = i;
+    for (let j = 0; j <= m; j++)
+        d[1][j + 1] = j;
+    for (let i = 1; i <= n; i++) {
+        let col = 0;
+        for (let j = 1; j <= m; j++) {
+            const row = last.get(b[j - 1]) || 0, prev = col, cost = Number(a[i - 1] !== b[j - 1]);
+            if (!cost)
+                col = j;
+            d[i + 1][j + 1] = Math.min(d[i][j] + cost, d[i][j + 1] + 1, d[i + 1][j] + 1, d[row][prev] + i - row + j - prev - 1);
+        }
+        last.set(a[i - 1], i);
+    }
+    return d[n + 1][m + 1];
+}
+const limit = (n) => n <= 3 ? 0 : n <= 7 ? 1 : 2;
+function match(p, raw) {
+    const q = normalize(raw);
+    if (!q)
+        return null;
+    let best = 3, winner = null, allowed = false;
+    for (const a of p.answers) {
+        for (const name of [a.name, ...a.aliases]) {
+            const s = normalize(name);
+            if (s === q)
+                return a;
+            const max = limit(q.length);
+            if (!max || Math.abs(q.length - s.length) > max)
+                continue;
+            const score = distance(q, s);
+            if (score > max)
+                continue;
+            // A nearby acronym can block an ambiguous match but cannot itself win by typo.
+            const eligible = score <= limit(s.length);
+            if (score < best) {
+                winner = a;
+                best = score;
+                allowed = eligible;
+            }
+            else if (score === best) {
+                if (winner !== a)
+                    winner = null;
+                else
+                    allowed || (allowed = eligible);
+            }
+        }
+    }
+    return allowed ? winner : null;
+}
+function draw(seen, random = Math.random) {
+    const run = [];
+    const checkpoints = [];
+    let queue = [...new Set(seen.filter(id => exports.bank.some(p => p.id === id)))];
+    while (run.length < 7) {
+        if (queue.length === exports.bank.length)
+            queue = [];
+        const deck = exports.bank.filter(p => !queue.includes(p.id) && !run.includes(p));
+        for (let i = deck.length - 1; i > 0; i--) {
+            const j = Math.floor(random() * (i + 1));
+            [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        for (const p of deck.slice(0, 7 - run.length)) {
+            run.push(p);
+            queue.push(p.id);
+            checkpoints.push([...queue]);
+        }
+    }
+    return {
+        run,
+        queue,
+        checkpoints
+    };
+}
+})(mods["./matching"]={});
+(function(exports){"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.network = network;
+const rand = (i) => Math.abs(Math.sin(i * 124.71 + 4.12) * 4267.74) % 1;
+function network(canvas) {
+    const ctx = canvas.getContext('2d');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let target = 0, from = 0, start = 0, frame = 0, summary = false;
+    function paint(now) {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!w || !h)
+            return;
+        const ratio = Math.min(devicePixelRatio, 2);
+        if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+            canvas.width = Math.round(w * ratio);
+            canvas.height = Math.round(h * ratio);
+        }
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        const progress = reduced.matches || from === target ? 1 : Math.min(1, Math.max(0, (now - start) / (700 + 105 * (target - from))));
+        const depth = from + (target - from) * (1 - Math.pow(1 - progress, 2));
+        const pad = w < 600 ? 26 : 48, count = summary ? Math.max(1, target) : w < 600 ? 6 : 12;
+        const step = (w - pad * 2) / count;
+        const offset = summary ? 0 : Math.min(105 - count, Math.max(0, depth - count * .32));
+        const color = (i) => depth > 69 ? 41 + Math.min(i - offset, 12) * -2 : Math.min(268, 177 + Math.min(50, depth) + Math.max(0, i - depth) * 95 / count);
+        const mid = h * .53;
+        for (let i = 0; i < w * .36; i++) {
+            ctx.fillStyle = 'rgba(121,204,255,' + rand(i + 8) * .48 + ')';
+            ctx.fillRect(rand(i) * w, rand(i + 411) * h, rand(i + 70) * 2, 1.3);
+        }
+        const cols = [];
+        for (let i = Math.max(0, Math.floor(offset) - 1); i <= Math.min(summary ? target : 105, Math.ceil(offset + count) + 1); i++) {
+            const x = pad + (i - offset) * step;
+            const nodes = summary && target > 32 ? 4 : [3, 5, 7, 9, 7, 5, 7, 9, 7, 9, 7, 5, 3][i % 13];
+            const ys = Array.from({
+                length: nodes
+            }, (_, j) => mid + (j - (nodes - 1) / 2) * h * (nodes === 9 ? .108 : nodes === 7 ? .126 : .148));
+            cols.push({
+                x,
+                ys,
+                i
+            });
+            const fog = ctx.createRadialGradient(x, mid, 0, x, mid, h * .62);
+            fog.addColorStop(0, `hsla(${color(i)},100%,55%,${summary ? .012 : .095})`);
+            fog.addColorStop(1, 'transparent');
+            ctx.fillStyle = fog;
+            ctx.fillRect(x - h, 0, h * 2, h);
+        }
+        cols.forEach(({ x, ys, i }, k) => {
+            if (!k)
+                return;
+            const prev = cols[k - 1];
+            const pulse = progress < 1 && depth >= i - 1 && depth < i;
+            ctx.lineWidth = summary ? .55 : .85;
+            ys.forEach((y, a) => prev.ys.forEach((v, b) => {
+                const r = rand(i * 81 + a * 9 + b);
+                ctx.strokeStyle = `hsla(${color(i)},100%,${i <= depth ? 70 : 61}%,${.09 + r * r * (i <= depth ? .75 : .52)})`;
+                ctx.beginPath();
+                ctx.moveTo(prev.x, v);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+                if (pulse && r > .55) {
+                    const p = depth - i + 1;
+                    ctx.fillStyle = '#edffff';
+                    ctx.beginPath();
+                    ctx.arc(prev.x + p * step, v + (y - v) * p, 2, 0, 7);
+                    ctx.fill();
+                }
+            }));
+        });
+        for (const { x, ys, i } of cols) {
+            const hue = color(i), active = i <= depth, size = summary ? Math.min(5, step * .31) : w < 600 ? 3.2 : 4.8;
+            ys.forEach((y, j) => {
+                const r = size * (active ? 1.19 : .76 + .33 * rand(i * 12 + j));
+                const halo = ctx.createRadialGradient(x, y, 0, x, y, r * 5);
+                halo.addColorStop(0, `hsla(${hue},100%,60%,.86)`);
+                halo.addColorStop(.38, `hsla(${hue},100%,55%,.21)`);
+                halo.addColorStop(1, 'transparent');
+                ctx.fillStyle = halo;
+                ctx.fillRect(x - r * 5, y - r * 5, r * 10, r * 10);
+                ctx.fillStyle = `hsl(${hue},100%,${active ? 75 : 66}%)`;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, 7);
+                ctx.fill();
+                ctx.fillStyle = active ? 'white' : '#ffffff99';
+                ctx.beginPath();
+                ctx.arc(x, y, r * .54, 0, 7);
+                ctx.fill();
+                if (i === Math.floor(depth) && !summary) {
+                    ctx.strokeStyle = `hsla(${hue},100%,66%,.75)`;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r + 4, 0, 7);
+                    ctx.stroke();
+                }
+            });
+        }
+        if (progress < 1)
+            frame = requestAnimationFrame(paint);
+    }
+    function refresh() {
+        cancelAnimationFrame(frame);
+        paint(performance.now());
+    }
+    const observer = new ResizeObserver(refresh);
+    observer.observe(canvas);
+    return {
+        set(n, all = false) {
+            from = all || n === 0 ? n : target;
+            target = n;
+            summary = all;
+            start = performance.now();
+            canvas.setAttribute('aria-label', all ? 'Traversed layers 0 to ' + n : 'Network frontier at layer ' + n);
+            refresh();
+        },
+        stop() {
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+        }
+    };
+}
+})(mods["./network"]={});
+(function(exports){"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.mount = mount;
+const audio_1 = require("./audio");
+const network_1 = require("./network");
+const matching_1 = require("./matching");
+const paths = {
+    logo: 'M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17',
+    chart: 'M5 20V12M12 20V4M19 20V9',
+    help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17h.01',
+    audio: 'M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19',
+    mute: 'M3 9H7L12 5V19L7 15H3Z M16 9L22 15M22 9L16 15',
+    arrow: 'M4 12H20M14 6L20 12 14 18',
+    pulse: 'M1 12H6L10 3 14 21 18 12H23',
+    clock: 'M21 13A9 9 0 1 1 3 13 9 9 0 1 1 21 13M12 13V8M10 1H14',
+    cards: 'M3 5H21V17H3ZM6 20H18M7 9H15M7 13H12',
+    trophy: 'M6 3H18V9A6 6 0 0 1 6 9ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 15V21M7 21H17',
+    close: 'M6 6L18 18M18 6L6 18',
+    copy: 'M9 9H21V21H9ZM5 15H3V3H15V5',
+    gem: 'M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z'
+};
+function icon(name) {
+    return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+}
+const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const layers = (n) => n + ' layer' + (n === 1 ? '' : 's');
+function badge(i) {
+    return `<span class="badge t${i}"><b>${matching_1.codes[i]}</b> ${matching_1.tiers[i]} <strong>+${matching_1.points[i]}</strong></span>`;
+}
+function legend() {
+    return `<div class="legend">${matching_1.tiers.slice(1).map((t, k) => `<div class="tier t${k + 1}"><b>${matching_1.codes[k + 1]}</b><div>${t}<small>+${layers(matching_1.points[k + 1])}</small></div></div>`).join('')}</div>`;
+}
+function explorer({ prompt, answer }) {
+    const list = answer && !prompt.answers.includes(answer) ? [...prompt.answers, answer] : prompt.answers;
+    return `<section class="explorer"><h3>Answer bank</h3><div class="banks">${matching_1.tiers.slice(1).map((tier, k) => {
+        const items = list.filter(a => a.tier === tier).sort((a, b) => Number(b === answer) - Number(a === answer));
+        const item = (a) => `<li class="${a === answer ? 'matched' : ''}">${escape(a.name)}${a.note ? `<div class="fold"><div><small>${escape(a.note)}</small></div></div>` : ''}</li>`;
+        return `<article class="t${k + 1}">${badge(k + 1)}<ul>${items.slice(0, 5).map(item).join('')}<li class="fold"><div><ul>${items.slice(5).map(item).join('')}</ul></div></li></ul><button data-count="${items.length}" aria-expanded="false">Expand all (${items.length})</button></article>`;
+    }).join('')}</div></section>`;
+}
+function read(key, fallback) {
+    try {
+        return JSON.parse(localStorage.getItem('tn.' + key) || 'null') ?? fallback;
+    }
+    catch {
+        return fallback;
+    }
+}
+function save(key, value) {
+    try {
+        localStorage.setItem('tn.' + key, JSON.stringify(value));
+    }
+    catch { }
+}
+function mount(root, judge) {
+    const $ = (s) => root.querySelector(s);
+    const sound = new audio_1.Sound();
+    sound.muted = read('mute', false);
+    sound.volume = Math.max(0, Math.min(1, Number(read('volume', .45))));
+    const stats = read('stats', {
+        runs: 0,
+        total: 0,
+        best: 0,
+        hits: [0, 0, 0, 0, 0, 0]
+    });
+    root.innerHTML = `<header><nav class="flex items-center justify-between"><div class="brand">${icon('logo')}One in a <span>Parameter</span></div>
+ <div class="controls"><button id="stats">${icon('chart')}<span>Stats</span></button><i></i><button id="sound"></button><input aria-label="Volume" type="range" min="0" max="1" step=".01" value="${sound.volume}"><i></i><button id="help" aria-label="How to play">${icon('help')}</button></div></nav></header>
+ <main><section class="graph">
+ <div class="hud"><div><label>${icon('pulse')} Network depth</label><div class="total"><strong aria-live="polite" id="score">0</strong> / 105 <span>Layers</span></div></div>
+ <div class="round"><label>Prompt <strong id="round">0</strong> / 7</label><div class="segments"></div></div></div>
+ <canvas role="img"></canvas><div class="axis"><span>Input layer</span><i></i><span>Hidden layers</span><i></i><span>Output layer</span></div></section>
+ <div id="stage"></div></main><dialog><button aria-label="Close" id="close">${icon('close')}</button><div id="modal"></div></dialog>`;
+    const graph = (0, network_1.network)($('canvas'));
+    const stage = $('#stage'), dialog = $('dialog');
+    let checkpoints = [], run = [], history = [], total = 0, prior = stats.best;
+    let phase = 'home', unlock = Infinity, raf = 0, version = 0;
+    const range = $('[type=range]');
+    function audioUI() {
+        const off = sound.muted || !sound.volume;
+        $('#sound').innerHTML = icon(off ? 'mute' : 'audio');
+        $('#sound').setAttribute('aria-label', off ? 'Unmute' : 'Mute');
+        range.style.setProperty('--volume', 100 * sound.volume + '%');
+        sound.update();
+        save('mute', sound.muted);
+        save('volume', sound.volume);
+    }
+    audioUI();
+    $('#sound').onclick = () => {
+        sound.init();
+        sound.muted = !sound.muted;
+        if (!sound.volume) {
+            sound.volume = .45;
+            range.value = '.45';
+            sound.muted = false;
+        }
+        audioUI();
+    };
+    range.oninput = () => {
+        sound.init();
+        sound.volume = +range.value;
+        sound.muted = false;
+        audioUI();
+    };
+    function modal(html) {
+        $('#modal').innerHTML = html;
+        dialog.showModal();
+    }
+    $('#close').onclick = () => dialog.close();
+    $('#stats').onclick = () => modal(`<h2>Your stats</h2><p>${stats.runs} completed runs · Best ${layers(stats.best)} · Average ${(stats.total / (stats.runs || 1)).toFixed(1)}</p><h3>Tier hits</h3>${matching_1.tiers.map((_, i) => `<div class="stat">${badge(i)} ${stats.hits[i]}</div>`).join('')}`);
+    $('#help').onclick = () => modal(`<h2>How to play</h2><p>Answer seven AI prompts. Type one answer and press Enter. Your first accepted answer locks in, so aim for something rare.</p><p>Retry as often as you like within 25 seconds. When time runs out, your current text is submitted. A miss earns zero layers.</p><p>Explore answers for at least five seconds, then continue. Earn up to 105 layers. Tiers are curated estimates of rarity.</p>${judge ? '<p>Unmatched guesses may be sent to OpenAI for validation.</p>' : ''}<p>Runs are unlimited. Stats stay on this device. The clock keeps running while this window is open.</p>`);
+    function hud(n) {
+        $('#round').textContent = String(n);
+        $('#score').textContent = String(total);
+        $('.segments').innerHTML = Array.from({
+            length: 7
+        }, (_, i) => `<i class="${i < n ? 'lit' : ''}"></i>`).join('');
+        graph.set(total, phase === 'summary');
+        $('.axis').innerHTML = phase === 'summary' ? `<span>Layer 0</span><i></i><span>Layer ${total}</span>` : `<span>${total ? 'Layer ' + total : 'Input layer'}</span><i></i><span>Hidden layers</span><i></i><span>Output layer</span>`;
+    }
+    hud(0);
+    stage.innerHTML = `<div class="intro text-center"><h1>Find the <em>rarest</em> AI answer.</h1>
+ <p>The rarer your answer, the deeper you travel through the network.</p>
+ <div class="facts"><span>${icon('cards')} 7 prompts</span><i></i><span>${icon('clock')} 25s each</span><i></i><span>${icon('trophy')} 105 max layers</span></div>
+ <button class="primary" id="start">Start Run ${icon('arrow')}</button></div>
+ <div class="heading">Rarity tiers</div>${legend()}`;
+    function start() {
+        sound.init();
+        const next = (0, matching_1.draw)(read('recent', []));
+        run = next.run;
+        checkpoints = next.checkpoints;
+        history = [];
+        total = 0;
+        prior = stats.best;
+        prompt();
+    }
+    $('#start').onclick = start;
+    function resetView() {
+        window.scrollTo(0, 0);
+    }
+    function prompt() {
+        phase = 'play';
+        save('recent', checkpoints[history.length]);
+        hud(history.length + 1);
+        const p = run[history.length], id = ++version;
+        stage.innerHTML = `<section class="play"><div class="line"><label>${escape(p.category)}</label><span id="timer">25s</span></div><div class="track"><div></div></div>
+  <h2>${escape(p.prompt)}</h2><p>${escape(p.constraint)}</p>
+  <form><input maxlength="100" aria-label="Answer" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer…"><button class="primary">Submit ${icon('arrow')}</button></form>
+  <div role="status" id="status"></div></section>${legend()}`;
+        const input = $('form input'), bar = $('.track div'), timer = $('#timer'), status = $('#status');
+        resetView();
+        input.focus({
+            preventScroll: true
+        });
+        sound.play('start');
+        const begin = performance.now(), deadline = begin + 26000;
+        let last = 6, queued = false, checking = '', expired = false;
+        const pending = new Map();
+        function finish(value, a) {
+            if (id !== version || phase !== 'play')
+                return;
+            cancelAnimationFrame(raf);
+            const index = a ? matching_1.tiers.indexOf(a.tier) : 0;
+            total += matching_1.points[index];
+            const result = {
+                prompt: p,
+                guess: value,
+                answer: a,
+                index
+            };
+            history.push(result);
+            if (history.length === 7) {
+                stats.total += total;
+                stats.runs++;
+                stats.best = Math.max(total, stats.best);
+                history.forEach(r => stats.hits[r.index]++);
+                save('stats', stats);
+            }
+            review(result);
+        }
+        async function submit(timeout = false) {
+            if (phase !== 'play' || id !== version || expired)
+                return;
+            if (!timeout && checking && checking === input.value.trim())
+                return;
+            if (performance.now() < begin + 1000) {
+                queued = true;
+                return;
+            }
+            if (timeout || performance.now() >= deadline) {
+                expired = true;
+                input.readOnly = true;
+            }
+            const value = input.value.trim(), local = (0, matching_1.match)(p, value);
+            if (local)
+                return finish(value, local);
+            if (judge && value) {
+                if (!pending.has(value))
+                    pending.set(value, fetch('/api/judge', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            promptId: p.id,
+                            guess: value
+                        }),
+                        signal: AbortSignal.timeout(2500)
+                    }).then(r => r.json()).then(j => j.valid ? {
+                        name: j.canonicalName,
+                        aliases: [],
+                        tier: j.tier,
+                        note: j.reason
+                    } : null).catch(() => null));
+                checking = value;
+                status.textContent = 'Checking answer…';
+                const result = await pending.get(value);
+                if (version !== id || phase !== 'play' || checking !== value || input.value.trim() !== value)
+                    return;
+                checking = '';
+                if (result)
+                    return finish(value, result);
+            }
+            if (expired)
+                return finish(value, null);
+            sound.play('error');
+            status.textContent = 'Not in accepted set — keep going';
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+                input.animate([0, -5, 4, -2, 0].map(x => ({
+                    transform: 'translateX(' + x + 'px)'
+                })), 180);
+            input.focus();
+            input.select();
+        }
+        input.oninput = () => {
+            status.textContent = '';
+            checking = '';
+        };
+        $('form').onsubmit = e => {
+            e.preventDefault();
+            void submit();
+        };
+        function tick() {
+            const left = Math.min(25000, Math.max(0, deadline - performance.now())), sec = Math.ceil(left / 1000);
+            if (queued && performance.now() >= begin + 1000) {
+                queued = false;
+                void submit();
+                if (phase !== 'play')
+                    return;
+            }
+            bar.style.transform = 'scaleX(' + left / 25000 + ')';
+            if (timer.textContent !== sec + 's')
+                timer.textContent = sec + 's';
+            if (sec <= 5 && sec && last !== sec) {
+                last = sec;
+                sound.play('tick');
+                timer.className = 'warning';
+            }
+            if (!left) {
+                void submit(true);
+                return;
+            }
+            raf = requestAnimationFrame(tick);
+        }
+        tick();
+    }
+    function review(r) {
+        phase = 'review';
+        sound.play(r.index);
+        hud(history.length);
+        stage.innerHTML = `<section class="result" aria-live="polite"><div><label>${escape(r.prompt.prompt)}</label><h2>${r.answer ? escape(r.answer.name) : 'Miss'} ${badge(r.index)}</h2><p>Submitted “${escape(r.guess || '—')}” · +${layers(matching_1.points[r.index])}</p></div>
+  <button disabled class="primary" id="next"><span>Next in 5s…</span><i></i></button></section>${explorer(r)}`;
+        resetView();
+        const button = $('#next'), label = $('#next span'), bar = $('#next i');
+        unlock = performance.now() + 5000;
+        button.onclick = advance;
+        function countdown() {
+            const left = unlock - performance.now();
+            if (left <= 0) {
+                button.disabled = false;
+                button.innerHTML = (history.length === 7 ? 'View Summary' : 'Continue') + icon('arrow');
+                sound.play('ready');
+                return;
+            }
+            const text = 'Next in ' + Math.ceil(left / 1000) + 's…';
+            if (label.textContent !== text)
+                label.textContent = text;
+            bar.style.transform = 'scaleX(' + (1 - left / 5000) + ')';
+            raf = requestAnimationFrame(countdown);
+        }
+        countdown();
+    }
+    function advance() {
+        if (phase !== 'review' || performance.now() < unlock || $('#next').disabled)
+            return;
+        if (history.length < 7)
+            return prompt();
+        phase = 'summary';
+        hud(7);
+        resetView();
+        stage.innerHTML = `<section class="summary"><h2>${total} Layers</h2><p>${total > prior ? 'New personal best! Previous best was ' + prior : total === prior ? 'Personal best matched' : 'Personal best ' + prior + ' · ' + (prior - total) + ' layers away'}</p>
+  <div class="actions"><button class="primary" id="again">Play Again (New Random Run) ${icon('arrow')}</button><button id="copy">${icon('copy')} Copy Result</button></div></section>
+  ${history.map((r, i) => `<details><summary>${i + 1}. ${escape(r.prompt.prompt)} ${badge(r.index)}</summary><p>${escape(r.guess || '—')} → ${escape(r.answer?.name || 'Miss')}</p>${explorer(r)}</details>`).join('')}`;
+        $('#again').onclick = start;
+        $('#copy').onclick = async () => {
+            const text = 'One in a Parameter — ' + total + ' Layers\n' + history.map(r => matching_1.emoji[r.index]).join('');
+            try {
+                await navigator.clipboard.writeText(text);
+                $('#copy').textContent = 'Copied!';
+            }
+            catch {
+                modal('<h2>Copy result</h2><textarea readonly>' + text + '</textarea>');
+                $('textarea').select();
+            }
+        };
+    }
+    function key(e) {
+        if (dialog.open || phase !== 'review' || e.repeat || !['Enter', ' '].includes(e.key))
+            return;
+        if (e.target instanceof Element && e.target.closest('button,input') && e.target.id !== 'next')
+            return;
+        e.preventDefault();
+        advance();
+    }
+    stage.onclick = e => {
+        const b = e.target.closest('button[data-count]');
+        if (!b)
+            return;
+        const expanded = b.parentElement.classList.toggle('open');
+        b.setAttribute('aria-expanded', String(expanded));
+        b.textContent = expanded ? 'Show fewer' : 'Expand all (' + b.dataset.count + ')';
+    };
+    document.addEventListener('keydown', key);
+    return () => {
+        version++;
+        cancelAnimationFrame(raf);
+        graph.stop();
+        sound.close();
+        document.removeEventListener('keydown', key);
+        root.replaceChildren();
+    };
+}
+})(mods["./game"]={});
+mods["./game"].mount(document.body,false)</script></body></html>
