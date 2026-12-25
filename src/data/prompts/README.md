@@ -29,6 +29,13 @@ The first five answers per tier appear in source order, with a player's match mo
 
 ## Selected fact-checking references
 
+The expanded bank uses the same prompt constraints and editorial tiers. Scores are fixed estimates of how likely a player is to think of each answer. The references below cover groups of entries and selected examples. They do not provide player frequency data.
+
+- [Poro-34B](https://huggingface.co/LumiOpen/Poro-34B), [MuSiQue](https://arxiv.org/abs/2108.00573) and the [Diffusers pipeline catalog](https://huggingface.co/docs/diffusers/en/api/pipelines/overview) cover language models, evaluation and generation.
+- [Three Decades of Activations](https://arxiv.org/abs/2402.09092), [Shuffle Attention](https://arxiv.org/abs/2102.00240), [GraphNorm](https://arxiv.org/abs/2009.03294) and [warmup-stable-decay schedules](https://arxiv.org/abs/2410.05192) document network components and training methods.
+- [Torchvision](https://docs.pytorch.org/vision/main/models.html), [RLlib](https://docs.ray.io/en/latest/rllib/algorithms.html), [PEFT](https://huggingface.co/docs/peft/package_reference/hra) and [TRL](https://huggingface.co/docs/trl/en/dpo_trainer) document architectures and learning algorithms.
+- [NLTK](https://www.nltk.org/api/nltk.tokenize), [Sentence Transformers](https://github.com/huggingface/sentence-transformers), [GGML formats](https://github.com/ggml-org/llama.cpp/blob/master/gguf-py/gguf/constants.py) and [scikit-learn](https://scikit-learn.org/stable/supervised_learning.html) list tokenizers, embedding tools, number formats and classic estimators.
+
 - The [BTLM paper](https://arxiv.org/abs/2309.11568) and [LLM360 release paper](https://arxiv.org/abs/2312.06550) document language model releases.
 - The [LiSHT](https://arxiv.org/abs/1901.05894) and [S-shaped rectifier](https://arxiv.org/abs/1512.07030) papers describe less common activations.
 - [Talking-Heads Attention](https://arxiv.org/abs/2003.02436), [PowerNorm](https://arxiv.org/abs/2003.07845) and [Adan](https://arxiv.org/abs/2208.06677) describe attention, normalization and optimization variants.
