@@ -1,5 +1,7 @@
 # Adding prompts
 
+Use the [answer generation and ranking method](GENERATION.md) for new questions and existing banks. The [project instructions](../../../README.md#generating-answers-aliases-and-rankings) include a command to prepare the full research prompt.
+
 Append an object to the top-level array in `ai-prompts.json`. Keep IDs stable since the shuffle stores them between runs. The TypeScript types and normalization logic live in `src/lib/matching.ts`.
 
 | Field | Required content |

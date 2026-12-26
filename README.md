@@ -4,6 +4,18 @@ Open [OneInAParameter.html](OneInAParameter.html) directly to play the local-onl
 
 ## Development
 
+### Generating answers, aliases and rankings
+
+The [reusable research prompt](src/data/prompts/GENERATION.md) works with empty, partial and complete banks. From this directory, copy the instructions and one question to the clipboard in PowerShell.
+
+```powershell
+node scripts/question-prompt.cjs llms | Set-Clipboard
+```
+
+Run without arguments to list IDs. For a new question, replace `llms` with a path such as `./question.json` containing one object with a new ID as shown in the guide. Paste the result into a research-capable assistant. The command prepares the prompt locally and leaves game files unchanged. By default the assistant recommends rankings for every answer and retains existing scores. Add “Apply the recommended re-ranking to existing answers” to request revised scores.
+
+### Running the game
+
 With Node.js 20 or 22 and npm, run `npm install && npm run dev` and open [localhost:3000](http://localhost:3000). No environment variables are required.
 
 - `npm test` runs the Vitest suite with Testing Library.
