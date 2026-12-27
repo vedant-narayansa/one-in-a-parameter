@@ -1,6 +1,6 @@
 # One in a Parameter
 
-Open [OneInAParameter.html](OneInAParameter.html) directly to play the local-only edition. Browser policies for file URLs can limit persistence. The Next.js edition gives local storage a stable origin and supports the optional judge.
+Open [OneInAParameter.html](OneInAParameter.html) directly and select [ai-prompts.json](src/data/prompts/ai-prompts.json) when prompted. Browsers restrict automatic file access on disk. When served over HTTP from the project directory, the HTML loads that same JSON automatically. Refresh after editing the bank. Browser policies for file URLs can limit persistence. The Next.js edition gives local storage a stable origin and supports the optional judge.
 
 ## Development
 
@@ -20,7 +20,7 @@ With Node.js 20 or 22 and npm, run `npm install && npm run dev` and open [localh
 
 - `npm test` runs the Vitest suite with Testing Library.
 - `npm run build` followed by `npm start` serves production.
-- `npm run offline` rebuilds the standalone HTML from the same TypeScript, CSS and JSON.
+- `npm run offline` rebuilds the HTML engine and styles. Prompt edits need no rebuild.
 - [Prompt schema and source notes](src/data/prompts/README.md) explain how to extend the bank.
 
 The 1-second reading period accepts typing and queues an early submission. The timed period then runs for 25 seconds. Each reveal lasts at least five seconds. Run stats are recorded when the seventh answer resolves. The recent queue advances as each prompt appears, so abandoning a run leaves unused prompts available.
