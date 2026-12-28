@@ -1,7 +1,8 @@
-// Bundle the engine only. The browser loads the prompt bank at startup.
+// Direct file opens cannot reliably fetch a neighboring JSON file.
 const ts = require('typescript')
 const fs = require('node:fs')
 const read = path => fs.readFileSync(path, 'utf8')
+const bank = JSON.stringify(JSON.parse(read('src/data/prompts/ai-prompts.json'))).replace(/</g, '\\u003c')
 let script = `const mods = {"../data/prompts/ai-prompts.json":[]}
 function require(path) { return mods[path] }
 `
@@ -21,4 +22,5 @@ fs.writeFileSync('OneInAParameter.html', `<!doctype html><html lang="en"><meta c
   <p id="message" role="status" style="margin:1.5rem 0">Loading questions…</p>
   <input hidden type="file" accept=".json,application/json" aria-label="Choose prompt bank">
 </main>
+<script type="application/json" id="offline-bank">${bank}</script>
 <script>${script}</script></body></html>`)

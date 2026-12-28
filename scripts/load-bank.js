@@ -34,7 +34,7 @@ picker.onchange = () => {
   if (file) loadBank(async () => JSON.parse(await file.text()))
 }
 if (location.protocol === 'file:') {
-  chooseBank()
+  loadBank(() => JSON.parse(document.getElementById('offline-bank').textContent))
 } else {
   loadBank(async () => {
     const response = await fetch(bankPath, { cache: 'no-store' })
