@@ -8,7 +8,6 @@ const paths = {
   audio: 'M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19',
   mute: 'M3 9H7L12 5V19L7 15H3Z M16 9L22 15M22 9L16 15',
   arrow: 'M4 12H20M14 6L20 12 14 18',
-  pulse: 'M1 12H6L10 3 14 21 18 12H23',
   clock: 'M21 13A9 9 0 1 1 3 13 9 9 0 1 1 21 13M12 13V8M10 1H14',
   cards: 'M3 5H21V17H3ZM6 20H18M7 9H15M7 13H12',
   trophy: 'M6 3H18V9A6 6 0 0 1 6 9ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 15V21M7 21H17',
@@ -38,7 +37,7 @@ function explorer({
   answer
 }: Round) {
   const list = answer && !prompt.answers.includes(answer) ? [...prompt.answers, answer] : prompt.answers;
-  return `<section class="explorer"><h3>Answer bank</h3><div class="banks">${tiers.slice(1).map((tier, k) => {
+  return `<section class="explorer" aria-label="Answer bank"><div class="banks">${tiers.slice(1).map((tier, k) => {
     const items = list.filter(a => a.tier === tier).sort((a, b) => Number(b === answer) - Number(a === answer));
     const item = (a: Answer) => `<li class="${a === answer ? 'matched' : ''}">${escape(a.name)}${a.note ? `<div class="fold"><div><small>${escape(a.note)}</small></div></div>` : ''}</li>`;
     return `<article class="t${k + 1}">${badge(k + 1)}<ul>${items.slice(0, 5).map(item).join('')}<li class="fold"><div><ul>${items.slice(5).map(item).join('')}</ul></div></li></ul><button data-count="${items.length}" aria-expanded="false">Expand all (${items.length})</button></article>`;
@@ -68,12 +67,11 @@ export function mount(root: HTMLElement, judge: boolean) {
     hits: [0, 0, 0, 0, 0, 0]
   });
   root.innerHTML = `<header><nav class="flex items-center justify-between"><div class="brand">${icon('logo')}One in a <span>Parameter</span></div>
- <div class="controls"><button id="stats">${icon('chart')}<span>Stats</span></button><i></i><button id="sound"></button><input aria-label="Volume" type="range" min="0" max="1" step=".01" value="${sound.volume}"><i></i><button id="help" aria-label="How to play">${icon('help')}</button></div></nav></header>
+ <div class="round"><label>Prompt <strong id="round">0</strong> / 7</label><div class="segments"></div></div>
+ <div class="controls"><div class="total"><strong aria-live="polite" id="score">0</strong> / 105 <span>Layers</span></div><i></i><button id="stats">${icon('chart')}<span>Stats</span></button><i></i><button id="sound"></button><input aria-label="Volume" type="range" min="0" max="1" step=".01" value="${sound.volume}"><i></i><button id="help" aria-label="How to play">${icon('help')}</button></div></nav></header>
  <main><section class="graph">
- <div class="hud"><div><label>${icon('pulse')} Network depth</label><div class="total"><strong aria-live="polite" id="score">0</strong> / 105 <span>Layers</span></div></div>
- <div class="round"><label>Prompt <strong id="round">0</strong> / 7</label><div class="segments"></div></div></div>
- <canvas role="img"></canvas><div class="axis"><span>Input layer</span><i></i><span>Hidden layers</span><i></i><span>Output layer</span></div></section>
- <div id="stage"></div></main><dialog><button aria-label="Close" id="close">${icon('close')}</button><div id="modal"></div></dialog>`;
+  <canvas role="img"></canvas>
+ <div id="stage"></div></section></main><dialog><button aria-label="Close" id="close">${icon('close')}</button><div id="modal"></div></dialog>`;
   const graph = network($('canvas'));
   const stage = $('#stage'),
     dialog = $<HTMLDialogElement>('dialog');
@@ -127,7 +125,6 @@ export function mount(root: HTMLElement, judge: boolean) {
       length: 7
     }, (_, i) => `<i class="${i < n ? 'lit' : ''}"></i>`).join('');
     graph.set(total, phase === 'summary');
-    $('.axis').innerHTML = phase === 'summary' ? `<span>Layer 0</span><i></i><span>Layer ${total}</span>` : `<span>${total ? 'Layer ' + total : 'Input layer'}</span><i></i><span>Hidden layers</span><i></i><span>Output layer</span>`;
   }
   hud(0);
   stage.innerHTML = `<div class="intro text-center"><h1>Find the <em>rarest</em> AI answer.</h1>
@@ -278,7 +275,7 @@ export function mount(root: HTMLElement, judge: boolean) {
     phase = 'review';
     sound.play(r.index);
     hud(history.length);
-    stage.innerHTML = `<section class="result" aria-live="polite"><div><label>${escape(r.prompt.prompt)}</label><h2>${r.answer ? escape(r.answer.name) : 'Miss'} ${badge(r.index)}</h2><p>Submitted “${escape(r.guess || '—')}” · +${layers(points[r.index])}</p></div>
+    stage.innerHTML = `<section class="result" aria-live="polite"><div><label>${escape(r.prompt.prompt)}</label><h2 class="${(r.answer?.name.length || 0) > 34 ? 'longest' : (r.answer?.name.length || 0) > 16 ? 'long' : ''}">${r.answer ? escape(r.answer.name) : 'Miss'} ${badge(r.index)}</h2><p>Submitted “${escape(r.guess || '—')}” · +${layers(points[r.index])}</p></div>
   <button disabled class="primary" id="next"><span>Next in 5s…</span><i></i></button></section>${explorer(r)}`;
     resetView();
     const button = $<HTMLButtonElement>('#next'),

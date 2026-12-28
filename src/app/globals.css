@@ -12,8 +12,8 @@ button:hover{color:var(--cyan)}
 svg{width:20px;height:20px;flex:none}
 header{background:#060b15db;border-bottom:1px solid #192334}
 nav,main{width:min(1080px,91%);margin:auto}
-nav,.brand,.controls,.facts,.facts span,.line,.hud,.axis,.heading,.actions,.result,.stat,.tier,.badge,label,.segments,form{display:flex;align-items:center}
-nav,.hud,.line,.stat,.result{justify-content:space-between}
+nav,.brand,.controls,.facts,.facts span,.line,.heading,.actions,.result,.stat,.tier,.badge,label,.segments,form{display:flex;align-items:center}
+nav,.line,.stat,.result{justify-content:space-between}
 nav{height:76px}
 .brand{font-weight:750;font-size:24px;letter-spacing:-1.05px}
 .brand svg{width:33px;height:33px;margin-right:10px;color:var(--cyan);stroke-width:2.2;filter:drop-shadow(0 0 9px #24faeb50)}
@@ -28,9 +28,7 @@ input::-moz-range-thumb{background:var(--cyan);width:11px;height:11px;border:non
 main{padding:30px 0 45px}
 .graph{isolation:isolate;position:relative;overflow:hidden;border-radius:19px;border:1px solid #243752;background:linear-gradient(110deg,#091d29a8,#081327 45%,#10102a9c),#060b15;box-shadow:0 18px 60px #0002}
 .graph:before{content:'';position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#789bce0a 1px,transparent 1px),linear-gradient(90deg,#789bce0a 1px,transparent 1px);background-size:32px 32px}
-.hud{padding:23px 29px 0;align-items:flex-start}
-label,.heading,.axis{font:600 12px var(--mono);color:#9db1c9;letter-spacing:1.65px;text-transform:uppercase;gap:9px}
-.hud label svg{width:19px}
+label,.heading{font:600 12px var(--mono);color:#9db1c9;letter-spacing:1.65px;text-transform:uppercase;gap:9px}
 .total{font:500 21px var(--mono);color:#889eb9;letter-spacing:-1px;margin-top:3px}
 .total strong{font:bold 38px var(--mono);text-shadow:0 0 21px #31ffdf50}
 .total span{font-size:15px;letter-spacing:0}
@@ -40,10 +38,6 @@ label,.heading,.axis{font:600 12px var(--mono);color:#9db1c9;letter-spacing:1.65
 .segments i{height:6px;width:24px;background:#2b3953;border-radius:4px}
 .segments .lit{background:var(--cyan);box-shadow:0 0 8px #2ff5ff77}
 canvas{display:block;width:100%;height:clamp(180px,24vh,265px);margin-top:-19px}
-.axis{justify-content:space-between;gap:16px;margin:14px 29px 21px;font-size:10px;color:#8fa2be}
-.axis span:first-child{color:#57e3df}
-.axis span:last-child{color:#b59bee}
-.axis i{height:6px;flex:1;background:repeating-linear-gradient(90deg,#394961 0 1px,transparent 1px 12px);opacity:.7}
 .intro,.summary{text-align:center;padding:clamp(29px,4.6vh,54px) 0 0}
 h1{font-size:clamp(34px,4vw,52px);letter-spacing:-.052em;line-height:1.13;font-weight:700}
 h2{font-size:30px;line-height:1.22;letter-spacing:-.035em}
@@ -119,11 +113,10 @@ summary .badge{float:none;display:flex}
 nav{height:61px}.brand{font-size:19px}.brand svg{width:26px;margin-right:6px}
 .controls{gap:11px}.controls i,#stats span{display:none}input[type=range]{width:49px;margin-left:-5px}
 main{padding:17px 0 28px}
-.hud{padding:15px 15px 0}.hud label,.heading{font-size:10px;letter-spacing:1px}
+.round label,.heading{font-size:10px;letter-spacing:1px}
 .total{font-size:16px}.total strong{font-size:28px}.total span{font-size:12px}
 .segments{gap:4px}.segments i{width:12px;height:4px}
 canvas{height:145px;margin-top:-6px}
-.axis{margin:11px 12px 15px;font-size:8px;letter-spacing:.6px;gap:6px}
 .intro p,p{font-size:15px}
 h1{font-size:clamp(26px,7vw,34px)}
 h2{font-size:23px}
@@ -149,9 +142,7 @@ h2,h3{font-weight:700}
 @media(min-width:951px) and (max-height:820px){
 nav{height:64px}
 main{padding-top:17px}
-.hud{padding-top:16px}
 canvas{height:clamp(150px,23vh,189px)}
-.axis{margin-top:9px;margin-bottom:14px}
 .intro{padding-top:24px}
 h1{font-size:44px}
 .facts{margin:17px 0 20px}
@@ -164,9 +155,128 @@ h1{font-size:44px}
 }
 @media(max-height:570px) and (max-width:900px){
 canvas{height:80px}
-.axis{display:none}
-.hud{padding-top:5px}
 main{padding-top:6px}
 .play{padding-top:12px}
 .play h2,.play p{min-height:0}
 }
+/* The network box is the whole screen. The game sits below the network inside it. */
+header{position:absolute;inset:0 0 auto;z-index:1;background:none;border:0}
+nav{width:auto;height:64px;padding:0 32px}
+.brand span{margin-left:.25em}
+main{width:100%;padding:0}
+.graph{min-height:100vh;padding-top:64px;border:0;border-radius:0;box-shadow:none}
+.controls .total{margin:0;white-space:nowrap}
+.controls .total strong{font-size:26px}
+/* Whatever the game below does not need goes to the network, at one height for every phase. */
+canvas{height:clamp(190px,calc(100vh - 480px),58vh);margin-top:0}
+#stage{width:min(1140px,100%);min-height:0;margin:auto;padding:0 32px 24px}
+.intro,.summary{padding-top:22px}
+.facts{margin:14px 0 18px}
+.heading{margin:20px 0 14px}
+.play,.result{padding:20px 0 0;min-height:0}
+.play h2{min-height:1.22em}
+.track{margin-bottom:14px}
+form{margin-top:12px}
+.tier{min-height:0;padding:9px 12px}
+.explorer{margin-top:20px}
+@media(max-width:680px){
+nav{height:56px;padding:0 16px}
+.graph{padding-top:56px}
+.brand{display:grid;grid-template-columns:auto auto;font-size:15px;line-height:1.1;letter-spacing:-.4px}.brand svg{width:25px;margin-right:7px;grid-row:span 2}.brand span{margin:0}
+.controls{gap:9px}
+.controls .total{font-size:12px}.controls .total strong{font-size:18px}.controls .total span{display:none}
+canvas{height:clamp(140px,calc(100vh - 570px),45vh)}
+#stage{padding:0 16px 18px}
+.play h2{min-height:2.44em}
+.play p{min-height:4.65em}
+.legend{grid-template-columns:repeat(5,1fr);gap:4px}
+.tier{flex-direction:column;justify-content:flex-start;text-align:center;padding:8px 2px;font-size:11px;gap:5px}
+.tier:last-child{grid-column:auto}
+}
+@media(max-height:570px) and (max-width:900px){
+canvas{height:80px}
+.play h2,.play p{min-height:0}
+}
+/* Result on the left, answer bank level with it on the right, so a review fits one screen. */
+@media(min-width:1101px){
+#stage:has(>.result){display:grid;grid-template-columns:270px 1fr;gap:32px;width:100%;padding-bottom:12px}
+#stage>.result{flex-direction:column;align-items:flex-start;align-self:center;padding-top:46px}
+#stage>.result .badge{display:flex;margin-top:8px}
+#stage>.explorer{min-width:0;margin-top:14px}
+#stage>.explorer .banks{margin-top:8px}
+#stage>.explorer article{padding:10px 10px 4px}
+#stage>.explorer article>ul{margin:8px 0 2px}
+#stage>.explorer li:not(.fold){padding:4px 0}
+#stage>.explorer article>ul{max-height:190px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3a4a63 transparent}
+#stage>.explorer .badge,#stage>.explorer .badge strong{font-size:12px}
+#stage>.explorer .badge{gap:5px}
+}
+/* Holds the height of the removed heading so nothing around it moves. */
+.explorer:before{content:'';display:block;font-size:20px;height:1lh}
+@media(min-width:951px){.banks{grid-template-columns:repeat(5,1fr)}}
+/* The review fills the window down to the bottom edge, with rows sharing any spare height. */
+@media(min-width:1101px){
+.graph:has(.result){display:flex;flex-direction:column}
+.graph:has(.result) canvas{flex:none}
+#stage:has(>.result){flex:1;margin:0;padding-bottom:24px}
+#stage>.explorer,#stage>.explorer article{display:flex;flex-direction:column}
+#stage>.explorer .banks{flex:1;align-items:stretch}
+#stage>.explorer article>ul{display:flex;flex-direction:column;flex:1 1 0;min-height:136px;max-height:none}
+#stage>.explorer article>ul>li{flex:none}
+#stage>.explorer article>ul>li:not(.fold){flex:1 0 auto;align-content:center}
+#stage>.explorer article>button{align-self:flex-start}
+}
+/* The result block sits centred beside the answer boxes. */
+@media(min-width:1101px){
+#stage>.result{align-items:stretch;gap:18px;padding-top:0}
+#stage>.result label{display:block;font-size:13px}
+#stage>.result h2{margin:8px 0 0;font-size:30px;line-height:1.12}
+#stage>.result .badge{margin-top:10px;font-size:15px}
+#stage>.result .badge b{width:34px;height:34px;font-size:16px}
+#stage>.result .badge strong{font-size:15px}
+#stage>.result p{margin:9px 0 0;font-size:16px;line-height:1.4}
+#stage>.result #next{min-height:54px;font-size:18px}
+}
+/* Long names step down in size so the review still fits one screen. */
+@media(min-width:1101px){
+#stage>.result h2.long{font-size:23px}
+#stage>.result h2.longest{font-size:18px}
+#stage>.result p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+}
+@media(min-width:1101px) and (max-height:760px){
+#stage>.result{gap:12px}
+#stage>.result label{font-size:12px;line-height:1.35}
+#stage>.result .badge b{width:28px;height:28px;font-size:14px}
+#stage>.result p{font-size:15px}
+#stage>.result #next{min-height:48px}
+}
+/* On desktop the network takes all the height the game below does not use. */
+@media(min-width:1101px){
+.graph:not(:has(.summary)){display:flex;flex-direction:column}
+.graph:not(:has(.summary)) canvas{flex:1 1 0;height:0;min-height:190px}
+.graph:not(:has(.summary)) #stage{flex:none;margin:0 auto}
+#stage:has(>.result){padding-top:16px;padding-bottom:22px}
+#stage>.explorer,#stage>.explorer .banks{margin-top:0}
+#stage>.explorer:before{display:none}
+#stage>.explorer article{padding:8px 10px 4px}
+#stage>.explorer article>ul{margin:5px 0 0}
+#stage>.explorer li:not(.fold){padding:3px 0}
+#stage>.explorer article>button{min-height:26px}
+}
+/* The prompt counter shares the title's row, or sits just under the header when there is no room. */
+.round{margin:0 auto 0 88px}
+.round label{justify-content:flex-start;height:auto}
+.round .segments{margin-top:9px}
+.graph{padding-top:76px}
+@media(max-width:1100px){
+nav{position:relative}
+.round{position:absolute;top:100%;right:32px;margin:6px 0 0}
+.round label{justify-content:flex-end}
+.graph{padding-top:112px}
+}
+@media(max-width:680px){
+.round{right:16px;margin-top:4px}
+.graph{padding-top:96px}
+}
+/* Nudges the network up by 16px without resizing it or moving the game below. */
+@media(min-width:1101px){.graph{padding-top:60px}canvas{margin-bottom:16px}}

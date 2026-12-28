@@ -21,11 +21,11 @@ export function network(canvas: HTMLCanvasElement) {
     const progress = reduced.matches || from === target ? 1 : Math.min(1, Math.max(0, (now - start) / (700 + 105 * (target - from))));
     const depth = from + (target - from) * (1 - Math.pow(1 - progress, 2));
     const pad = w < 600 ? 26 : 48,
-      count = summary ? Math.max(1, target) : w < 600 ? 6 : 12;
+      count = summary ? Math.max(1, target) : w < 600 ? 5 : 9;
     const step = (w - pad * 2) / count;
     const offset = summary ? 0 : Math.min(105 - count, Math.max(0, depth - count * .32));
     const color = (i: number) => depth > 69 ? 41 + Math.min(i - offset, 12) * -2 : Math.min(268, 177 + Math.min(50, depth) + Math.max(0, i - depth) * 95 / count);
-    const mid = h * .53;
+    const mid = h * .5;
     for (let i = 0; i < w * .36; i++) {
       ctx.fillStyle = 'rgba(121,204,255,' + rand(i + 8) * .48 + ')';
       ctx.fillRect(rand(i) * w, rand(i + 411) * h, rand(i + 70) * 2, 1.3);
@@ -40,7 +40,7 @@ export function network(canvas: HTMLCanvasElement) {
       const nodes = summary && target > 32 ? 4 : [3, 5, 7, 9, 7, 5, 7, 9, 7, 9, 7, 5, 3][i % 13];
       const ys = Array.from({
         length: nodes
-      }, (_, j) => mid + (j - (nodes - 1) / 2) * h * (nodes === 9 ? .108 : nodes === 7 ? .126 : .148));
+      }, (_, j) => mid + (j - (nodes - 1) / 2) * h * (nodes === 9 ? .102 : nodes === 7 ? .126 : .148));
       cols.push({
         x,
         ys,
@@ -72,7 +72,7 @@ export function network(canvas: HTMLCanvasElement) {
           const p = depth - i + 1;
           ctx.fillStyle = '#edffff';
           ctx.beginPath();
-          ctx.arc(prev.x + p * step, v + (y - v) * p, 2, 0, 7);
+          ctx.arc(prev.x + p * step, v + (y - v) * p, 3, 0, 7);
           ctx.fill();
         }
       }));
@@ -84,7 +84,7 @@ export function network(canvas: HTMLCanvasElement) {
     } of cols) {
       const hue = color(i),
         active = i <= depth,
-        size = summary ? Math.min(5, step * .31) : w < 600 ? 3.2 : 4.8;
+        size = summary ? Math.min(7, step * .31) : w < 600 ? 4.4 : 7.5;
       ys.forEach((y, j) => {
         const r = size * (active ? 1.19 : .76 + .33 * rand(i * 12 + j));
         const halo = ctx.createRadialGradient(x, y, 0, x, y, r * 5);
