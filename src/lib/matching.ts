@@ -46,33 +46,53 @@ export function distance(a: string, b: string) {
   }
   return d[n + 1][m + 1];
 }
-const limit = (n: number) => n <= 3 ? 0 : n <= 7 ? 1 : 2;
-export function match(p: Prompt, raw: string) {
+// Allow a missing or extra letter at the length thresholds.
+function typoLimit(a: number, b: number) {
+  const shorter = Math.min(a, b), longer = Math.max(a, b);
+  if (shorter <= 3) return 0;
+  if (shorter >= 13 && longer >= 14) return 3;
+  if (shorter >= 7 && longer >= 8) return 2;
+  return 1;
+}
+export function matchGuess(p: Prompt, raw: string) {
   const q = normalize(raw);
   if (!q) return null;
-  let best = 3,
-    winner: Answer | null = null,
-    allowed = false;
+  const candidates: { answer: Answer; key: string }[] = [];
   for (const a of p.answers) {
     for (const name of [a.name, ...a.aliases]) {
-      const s = normalize(name);
-      if (s === q) return a;
-      const max = limit(q.length);
-      if (!max || Math.abs(q.length - s.length) > max) continue;
-      const score = distance(q, s);
-      if (score > max) continue;
-      // A nearby acronym can block an ambiguous match but cannot itself win by typo.
-      const eligible = score <= limit(s.length);
-      if (score < best) {
-        winner = a;
-        best = score;
-        allowed = eligible;
-      } else if (score === best) {
-        if (winner !== a) winner = null;else allowed ||= eligible;
+      const key = normalize(name);
+      if (key === q) return { answer: a, corrected: false };
+      if (q.length > 3 && Math.abs(q.length - key.length) <= 3) {
+        candidates.push({ answer: a, key });
       }
     }
   }
-  return allowed ? winner : null;
+
+  const digits = q.replace(/\D/g, '');
+  let best = Infinity;
+  let winner: Answer | null = null;
+  let allowed = false;
+  for (const { answer, key } of candidates) {
+    // A spelling correction must not change a model number or version.
+    if (key.replace(/\D/g, '') !== digits) continue;
+    const score = distance(q, key);
+    if (score > best) continue;
+    // A nearby acronym can block an ambiguous match but cannot win by typo.
+    const eligible = score <= typoLimit(q.length, key.length);
+    if (score < best) {
+      winner = answer;
+      best = score;
+      allowed = eligible;
+    } else if (winner !== answer) {
+      winner = null;
+    } else {
+      allowed ||= eligible;
+    }
+  }
+  return allowed && winner ? { answer: winner, corrected: true } : null;
+}
+export function match(p: Prompt, raw: string) {
+  return matchGuess(p, raw)?.answer ?? null;
 }
 export function draw(seen: string[], random = Math.random) {
   const run: Prompt[] = [];

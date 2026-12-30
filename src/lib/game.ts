@@ -1,6 +1,6 @@
 import { Sound } from './audio';
 import { network } from './network';
-import { draw, match, tiers, codes, points, emoji, type Answer, type Prompt } from './matching';
+import { draw, matchGuess, tiers, codes, points, emoji, type Answer, type Prompt } from './matching';
 const paths = {
   logo: 'M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17',
   chart: 'M5 20V12M12 20V4M19 20V9',
@@ -117,7 +117,7 @@ export function mount(root: HTMLElement, judge: boolean) {
   }
   $('#close').onclick = () => dialog.close();
   $('#stats').onclick = () => modal(`<h2>Your stats</h2><p>${stats.runs} completed runs · Best ${layers(stats.best)} · Average ${(stats.total / (stats.runs || 1)).toFixed(1)}</p><h3>Tier hits</h3>${tiers.map((_, i) => `<div class="stat">${badge(i)} ${stats.hits[i]}</div>`).join('')}`);
-  $('#help').onclick = () => modal(`<h2>How to play</h2><p>Answer seven AI prompts. Type one answer and press Enter. Your first accepted answer locks in, so aim for something rare.</p><p>Retry as often as you like within 25 seconds. When time runs out, your current text is submitted. A miss earns zero layers.</p><p>Explore answers for at least five seconds, then continue. Earn up to 105 layers. Tiers are curated estimates of rarity.</p>${judge ? '<p>Unmatched guesses may be sent to OpenAI for validation.</p>' : ''}<p>Runs are unlimited. Stats stay on this device. The clock keeps running while this window is open.</p>`);
+  $('#help').onclick = () => modal(`<h2>How to play</h2><p>Answer seven AI prompts. Type one answer and press Enter. Your first accepted answer locks in, so aim for something rare.</p><p>Minor typos are corrected automatically when one answer is the closest match. Answers of three characters or fewer must be exact.</p><p>Retry as often as you like within 25 seconds. When time runs out, your current text is submitted. A miss earns zero layers.</p><p>Explore answers for at least five seconds, then continue. Earn up to 105 layers. Tiers are curated estimates of rarity.</p>${judge ? '<p>Unmatched guesses may be sent to OpenAI for validation.</p>' : ''}<p>Runs are unlimited. Stats stay on this device. The clock keeps running while this window is open.</p>`);
   function hud(n: number) {
     $('#round').textContent = String(n);
     $('#score').textContent = String(total);
@@ -172,7 +172,7 @@ export function mount(root: HTMLElement, judge: boolean) {
       checking = '',
       expired = false;
     const pending = new Map<string, Promise<Answer | null>>();
-    function finish(value: string, a: Answer | null) {
+    function finish(value: string, a: Answer | null, corrected = false) {
       if (id !== version || phase !== 'play') return;
       cancelAnimationFrame(raf);
       const index = a ? tiers.indexOf(a.tier) : 0;
@@ -191,7 +191,7 @@ export function mount(root: HTMLElement, judge: boolean) {
         history.forEach(r => stats.hits[r.index]++);
         save('stats', stats);
       }
-      review(result);
+      review(result, corrected);
     }
     async function submit(timeout = false) {
       if (phase !== 'play' || id !== version || expired) return;
@@ -205,8 +205,8 @@ export function mount(root: HTMLElement, judge: boolean) {
         input.readOnly = true;
       }
       const value = input.value.trim(),
-        local = match(p, value);
-      if (local) return finish(value, local);
+        local = matchGuess(p, value);
+      if (local) return finish(value, local.answer, local.corrected);
       if (judge && value) {
         if (!pending.has(value)) pending.set(value, fetch('/api/judge', {
           method: 'POST',
@@ -271,11 +271,11 @@ export function mount(root: HTMLElement, judge: boolean) {
     }
     tick();
   }
-  function review(r: Round) {
+  function review(r: Round, corrected: boolean) {
     phase = 'review';
     sound.play(r.index);
     hud(history.length);
-    stage.innerHTML = `<section class="result" aria-live="polite"><div><label>${escape(r.prompt.prompt)}</label><h2 class="${(r.answer?.name.length || 0) > 34 ? 'longest' : (r.answer?.name.length || 0) > 16 ? 'long' : ''}">${r.answer ? escape(r.answer.name) : 'Miss'} ${badge(r.index)}</h2><p>Submitted “${escape(r.guess || '—')}” · +${layers(points[r.index])}</p></div>
+    stage.innerHTML = `<section class="result" aria-live="polite"><div><label>${escape(r.prompt.prompt)}</label><h2 class="${(r.answer?.name.length || 0) > 34 ? 'longest' : (r.answer?.name.length || 0) > 16 ? 'long' : ''}">${r.answer ? escape(r.answer.name) : 'Miss'} ${badge(r.index)}</h2><p>${corrected ? 'Autocorrected from' : 'Submitted'} “${escape(r.guess || '—')}” · +${layers(points[r.index])}</p></div>
   <button disabled class="primary" id="next"><span>Next in 5s…</span><i></i></button></section>${explorer(r)}`;
     resetView();
     const button = $<HTMLButtonElement>('#next'),
