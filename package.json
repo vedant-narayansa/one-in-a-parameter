@@ -6,7 +6,9 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "offline": "node scripts/offline.cjs"
+    "offline": "node scripts/offline.cjs",
+    "bank": "vite-node --script scripts/generate-bank.ts",
+    "bank:demo": "node scripts/bank/publications.cjs && npm run bank -- bank-output/publications.json"
   },
   "dependencies": {
     "next": "^15.5.10",
@@ -22,6 +24,7 @@
     "postcss": "^8",
     "autoprefixer": "^10",
     "vitest": "^2.1.9",
+    "vite-node": "^2.1.9",
     "jsdom": "^25",
     "@testing-library/react": "^16",
     "@testing-library/dom": "^10"

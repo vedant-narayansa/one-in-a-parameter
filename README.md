@@ -6,6 +6,19 @@ Open [OneInAParameter.html](OneInAParameter.html) directly to play with the bund
 
 ### Generating answers, aliases and rankings
 
+Run the [answer bank generator](scripts/bank/README.md) from this directory after `npm install`. These examples write previews under `bank-output/` and leave the game unchanged.
+
+```powershell
+npm run bank:demo
+npm run bank -- --list
+npm run bank -- llms
+npm run bank -- ai-models --source scripts/bank/example.json
+```
+
+The demo filters a local dataset and ranks the results. The `llms` command finds candidates in related questions for review. The last command previews a verified expansion. Use `--ai` for optional AI suggestions and `--apply` to publish a checked proposal to the JSON bank.
+
+#### Research with an assistant
+
 The [reusable research prompt](src/data/prompts/GENERATION.md) works with empty, partial and complete banks. From this directory, copy the instructions and one question to the clipboard in PowerShell.
 
 ```powershell

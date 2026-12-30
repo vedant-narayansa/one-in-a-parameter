@@ -1,0 +1,16 @@
+{
+  "promptId": "ai-models",
+  "candidates": [
+    {
+      "name": "XGLM",
+      "aliases": ["XGLM-564M"],
+      "status": "verified",
+      "source": "https://huggingface.co/facebook/xglm-564M",
+      "date": "2026-12-29",
+      "fact": "The XGLM-564M model card identifies a trained multilingual language model.",
+      "tier": "Deep",
+      "reason": "A specialist multilingual model family, also placed in Deep for the open-weight question.",
+      "note": "The 564-million-parameter version trained on text in 30 languages."
+    }
+  ]
+}
