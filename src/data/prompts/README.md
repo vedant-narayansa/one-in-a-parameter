@@ -1,5 +1,7 @@
 # Adding prompts
 
+The [December 29 expansion](research-2026-12-29/README.md) records additions, source references and coverage limits for all 87 questions.
+
 Use the [answer generation and ranking method](GENERATION.md) for new questions and existing banks. The [project instructions](../../../README.md#generating-answers-aliases-and-rankings) include a command to prepare the full research prompt.
 
 Append an object to the top-level array in `ai-prompts.json`. Keep IDs stable since the shuffle stores them between runs. The TypeScript types and normalization logic live in `src/lib/matching.ts`.

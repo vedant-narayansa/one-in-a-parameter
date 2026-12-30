@@ -21,7 +21,9 @@ describe('answer bank generation', () => {
   })
 
   it('merges a sourced expansion once, with the expected gameplay score', () => {
-    const old = bank.find(p => p.id === example.promptId)!
+    const published = bank.find(p => p.id === example.promptId)!
+    // Recreate the pre-import state even after the example is in the game.
+    const old = { ...published, answers: published.answers.filter(a => a.name !== example.candidates[0].name) }
     const rows = example.candidates as Candidate[]
     const { question, report } = compile(old, rows)
     expect(report.ready).toBe(true)

@@ -10,7 +10,7 @@ npm run bank -- ai-models --source scripts/bank/example.json
 
 The demo uses [a small dataset adapter](publications.cjs) to read the project's December 27 country ledger. It selects annual totals of 500 or more and carries over country aliases. The listed publication count estimates visibility for this demonstration. Review the resulting tiers for player recall before publishing. The demo regenerates `bank-output/publications.json` each time.
 
-The last command previews one addition from the [XGLM model card](https://huggingface.co/facebook/xglm-564M). Each run creates a separate folder under `bank-output/`. The generator prints its path.
+The last command replays one addition from the [XGLM model card](https://huggingface.co/facebook/xglm-564M). The current bank already includes it, so the answer and alias counts should stay the same. Each run creates a separate folder under `bank-output/`. The generator prints its path.
 
 | File | Purpose |
 | --- | --- |
@@ -54,7 +54,7 @@ Use the [research guide](../../src/data/prompts/GENERATION.md) to check coverage
 
 ## Publish
 
-After reviewing the preview, rerun the same command with `--apply`. For example, to add the supplied XGLM entry and refresh the portable game, run the following.
+After reviewing the preview, rerun the same command with `--apply`. For example, to reapply the supplied XGLM entry and refresh the portable game, run the following.
 
 ```powershell
 npm run bank -- ai-models --source scripts/bank/example.json --apply

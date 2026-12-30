@@ -32,7 +32,8 @@ it('retries, evaluates on timeout, locks review for five seconds and persists th
     fireEvent.submit(box.form!)
     expect(screen.getByRole('status').textContent).toContain('keep going')
     const p=bank.find(p=>p.prompt===screen.getByRole('heading').textContent)!
-    fireEvent.input(box,{target:{value:p.answers.at(-1)!.name}})
+    const jackpot = p.answers.findLast(a => a.tier === 'One in a Parameter')!
+    fireEvent.input(box,{target:{value:jackpot.name}})
     if(i===0) advance(25000)
     else fireEvent.submit(box.form!)
     expect(screen.getAllByRole('article')).toHaveLength(5)
