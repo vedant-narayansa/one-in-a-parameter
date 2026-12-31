@@ -6,7 +6,7 @@ const bank = JSON.stringify(JSON.parse(read('src/data/prompts/ai-prompts.json'))
 let script = `const mods = {"../data/prompts/ai-prompts.json":[]}
 function require(path) { return mods[path] }
 `
-for (const name of ['audio', 'matching', 'network', 'game']) {
+for (const name of ['audio', 'matching', 'daily', 'network', 'game']) {
   const code = ts.transpile(read('src/lib/' + name + '.ts'), {
     esModuleInterop: true, target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS
   })

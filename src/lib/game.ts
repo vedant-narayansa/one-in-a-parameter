@@ -1,4 +1,5 @@
 import { Sound } from './audio';
+import { dailyDate, dailyLabel, dailyRun, firstDaily, lastDaily } from './daily';
 import { network } from './network';
 import { draw, matchGuess, tiers, codes, points, emoji, type Answer, type Prompt } from './matching';
 const paths = {
@@ -10,6 +11,8 @@ const paths = {
   arrow: 'M4 12H20M14 6L20 12 14 18',
   clock: 'M21 13A9 9 0 1 1 3 13 9 9 0 1 1 21 13M12 13V8M10 1H14',
   cards: 'M3 5H21V17H3ZM6 20H18M7 9H15M7 13H12',
+  calendar: 'M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5ZM7 3V7M17 3V7M3 10H21M8 15L11 18L16 13',
+  infinity: 'M12 12C9 8 8 7 6 7A5 5 0 0 0 6 17C10 17 14 7 18 7A5 5 0 0 1 18 17C16 17 15 16 12 12Z',
   trophy: 'M6 3H18V9A6 6 0 0 1 6 9ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 15V21M7 21H17',
   close: 'M6 6L18 18M18 6L6 18',
   copy: 'M9 9H21V21H9ZM5 15H3V3H15V5',
@@ -67,7 +70,7 @@ export function mount(root: HTMLElement, judge: boolean) {
     hits: [0, 0, 0, 0, 0, 0]
   });
   root.innerHTML = `<header><nav class="flex items-center justify-between"><div class="brand">${icon('logo')}One in a <span>Parameter</span></div>
- <div class="round"><label>Prompt <strong id="round">0</strong> / 7</label><div class="segments"></div></div>
+ <div class="round"><label><span id="mode">Prompt</span> <strong id="round">0</strong> / 7</label><div class="segments"></div></div>
  <div class="controls"><div class="total"><strong aria-live="polite" id="score">0</strong> / 105 <span>Layers</span></div><i></i><button id="stats">${icon('chart')}<span>Stats</span></button><i></i><button id="sound"></button><input aria-label="Volume" type="range" min="0" max="1" step=".01" value="${sound.volume}"><i></i><button id="help" aria-label="How to play">${icon('help')}</button></div></nav></header>
  <main><section class="graph">
   <canvas role="img"></canvas>
@@ -76,6 +79,7 @@ export function mount(root: HTMLElement, judge: boolean) {
   const stage = $('#stage'),
     dialog = $<HTMLDialogElement>('dialog');
   let checkpoints: string[][] = [],
+    daily = '',
     run: Prompt[] = [],
     history: Round[] = [],
     total = 0,
@@ -117,7 +121,7 @@ export function mount(root: HTMLElement, judge: boolean) {
   }
   $('#close').onclick = () => dialog.close();
   $('#stats').onclick = () => modal(`<h2>Your stats</h2><p>${stats.runs} completed runs · Best ${layers(stats.best)} · Average ${(stats.total / (stats.runs || 1)).toFixed(1)}</p><h3>Tier hits</h3>${tiers.map((_, i) => `<div class="stat">${badge(i)} ${stats.hits[i]}</div>`).join('')}`);
-  $('#help').onclick = () => modal(`<h2>How to play</h2><p>Answer seven AI prompts. Type one answer and press Enter. Your first accepted answer locks in, so aim for something rare.</p><p>Minor typos are corrected automatically when one answer is the closest match. Answers of three characters or fewer must be exact.</p><p>Retry as often as you like within 25 seconds. When time runs out, your current text is submitted. A miss earns zero layers.</p><p>Explore answers for at least five seconds, then continue. Earn up to 105 layers. Tiers are curated estimates of rarity.</p>${judge ? '<p>Unmatched guesses may be sent to OpenAI for validation.</p>' : ''}<p>Runs are unlimited. Stats stay on this device. The clock keeps running while this window is open.</p>`);
+  $('#help').onclick = () => modal(`<h2>How to play</h2><p>Daily gives everyone the same seven prompts at midnight Pacific through January 7. Starting uses your one attempt in this browser, even if you leave or refresh. Choose Unlimited for as many random runs as you like.</p><p>Answer seven AI prompts. Type one answer and press Enter. Your first accepted answer locks in, so aim for something rare.</p><p>Minor typos are corrected automatically when one answer is the closest match. Answers of three characters or fewer must be exact.</p><p>Retry guesses as often as you like within 25 seconds. When time runs out, your current text is submitted. A miss earns zero layers.</p><p>Explore answers for at least five seconds, then continue. Earn up to 105 layers. Tiers are curated estimates of rarity.</p>${judge ? '<p>Unmatched guesses may be sent to OpenAI for validation.</p>' : ''}<p>Stats stay on this device. The clock keeps running while this window is open.</p>`);
   function hud(n: number) {
     $('#round').textContent = String(n);
     $('#score').textContent = String(total);
@@ -126,29 +130,100 @@ export function mount(root: HTMLElement, judge: boolean) {
     }, (_, i) => `<i class="${i < n ? 'lit' : ''}"></i>`).join('');
     graph.set(total, phase === 'summary');
   }
-  hud(0);
-  stage.innerHTML = `<div class="intro text-center"><h1>Find the <em>rarest</em> AI answer.</h1>
+  let refreshTimer: number;
+  let storageBlocked = false;
+  function home() {
+    phase = 'home';
+    total = 0;
+    $('#mode').textContent = 'Prompt';
+    hud(0);
+    stage.innerHTML = `<div class="intro text-center"><h1>Find the <em>rarest</em> AI answer.</h1>
  <p>The rarer your answer, the deeper you travel through the network.</p>
  <div class="facts"><span>${icon('cards')} 7 prompts</span><i></i><span>${icon('clock')} 25s each</span><i></i><span>${icon('trophy')} 105 max layers</span></div>
- <button class="primary" id="start">Start Run ${icon('arrow')}</button></div>
+ <div class="modes">
+  <button class="primary" id="daily">${icon('calendar')}<span>Daily<small aria-live="polite"></small></span></button>
+  <button id="start">${icon('infinity')}<span>Unlimited<small>Random runs</small></span></button>
+ </div><p id="daily-note" role="status"></p></div>
  <div class="heading">Rarity tiers</div>${legend()}`;
-  function start() {
-    sound.init();
+    $('#daily').onclick = startDaily;
+    $('#start').onclick = startUnlimited;
+    refreshDaily();
+    resetView();
+  }
+  function dailyStatus(date: string) {
+    if (date < firstDaily) return { detail: 'Starts ' + dailyLabel(firstDaily) };
+    if (date > lastDaily) return { detail: 'Ended ' + dailyLabel(lastDaily) };
+    const prefix = dailyLabel(date) + ' · ';
+    const score = read<number | 'started' | null>('daily.' + date, null);
+    if (score !== null) return {
+      detail: prefix + (typeof score === 'number' ? layers(score) : 'Played'),
+      note: date === lastDaily ? 'You’ve played the final Daily.' : 'Next Daily at midnight Pacific.'
+    };
+    if (storageBlocked) return { detail: prefix + 'Unavailable', note: 'Enable browser storage to play Daily.' };
+    if (!dailyRun(date)) return { detail: prefix + 'Unavailable', note: 'Today’s prompts could not be loaded.' };
+    return {
+      available: true,
+      detail: prefix + 'One attempt',
+      note: 'Same prompts for everyone. Starting uses your attempt.'
+    };
+  }
+  function refreshDaily() {
+    if (phase !== 'home') return;
+    const button = $<HTMLButtonElement>('#daily');
+    const date = dailyDate();
+    button.dataset.date = date;
+    const status = dailyStatus(date);
+    button.disabled = !status.available;
+    $('#daily small').textContent = status.detail;
+    $('#daily-note').textContent = status.note ?? '';
+    window.clearTimeout(refreshTimer);
+    // Pacific midnight falls on a UTC hour boundary.
+    refreshTimer = window.setTimeout(refreshDaily, 3600000 - Date.now() % 3600000);
+  }
+  function startDaily() {
+    const button = $<HTMLButtonElement>('#daily');
+    const date = button.dataset.date!;
+    const key = 'tn.daily.' + date;
+    function claim() {
+      if (phase !== 'home' || !root.contains(button)) return;
+      const prompts = dailyRun(date);
+      if (date !== dailyDate() || !prompts) return refreshDaily();
+      try {
+        if (localStorage.getItem(key) !== null) return refreshDaily();
+        localStorage.setItem(key, JSON.stringify('started'));
+      } catch {
+        storageBlocked = true;
+        return refreshDaily();
+      }
+      start(prompts, date);
+    }
+    // Serialize simultaneous starts across tabs where Web Locks are available.
+    if (navigator.locks) void navigator.locks.request(key, claim);
+    else claim();
+  }
+  function startUnlimited() {
     const next = draw(read('recent', []));
-    run = next.run;
     checkpoints = next.checkpoints;
+    start(next.run, '');
+  }
+  function start(prompts: Prompt[], date: string) {
+    window.clearTimeout(refreshTimer);
+    sound.init();
+    daily = date;
+    $('#mode').textContent = daily ? 'Daily' : 'Unlimited';
+    run = prompts;
     history = [];
     total = 0;
     prior = stats.best;
     prompt();
   }
-  $('#start').onclick = start;
+  home();
   function resetView() {
     window.scrollTo(0, 0);
   }
   function prompt() {
     phase = 'play';
-    save('recent', checkpoints[history.length]);
+    if (!daily) save('recent', checkpoints[history.length]);
     hud(history.length + 1);
     const p = run[history.length],
       id = ++version;
@@ -185,6 +260,7 @@ export function mount(root: HTMLElement, judge: boolean) {
       };
       history.push(result);
       if (history.length === 7) {
+        if (daily) save('daily.' + daily, total);
         stats.total += total;
         stats.runs++;
         stats.best = Math.max(total, stats.best);
@@ -304,12 +380,14 @@ export function mount(root: HTMLElement, judge: boolean) {
     phase = 'summary';
     hud(7);
     resetView();
-    stage.innerHTML = `<section class="summary"><h2>${total} Layers</h2><p>${total > prior ? 'New personal best! Previous best was ' + prior : total === prior ? 'Personal best matched' : 'Personal best ' + prior + ' · ' + (prior - total) + ' layers away'}</p>
-  <div class="actions"><button class="primary" id="again">Play Again (New Random Run) ${icon('arrow')}</button><button id="copy">${icon('copy')} Copy Result</button></div></section>
+    const title = daily ? 'Daily · ' + dailyLabel(daily) : 'Unlimited';
+    stage.innerHTML = `<section class="summary"><div class="heading">${title}</div><h2>${total} Layers</h2><p>${total > prior ? 'New personal best! Previous best was ' + prior : total === prior ? 'Personal best matched' : 'Personal best ' + prior + ' · ' + (prior - total) + ' layers away'}</p>
+  <div class="actions"><button class="primary" id="again">Play Unlimited ${icon('arrow')}</button><button id="copy">${icon('copy')} Copy Result</button><button id="home">Choose Mode</button></div></section>
   ${history.map((r, i) => `<details><summary>${i + 1}. ${escape(r.prompt.prompt)} ${badge(r.index)}</summary><p>${escape(r.guess || '—')} → ${escape(r.answer?.name || 'Miss')}</p>${explorer(r)}</details>`).join('')}`;
-    $('#again').onclick = start;
+    $('#again').onclick = startUnlimited;
+    $('#home').onclick = home;
     $('#copy').onclick = async () => {
-      const text = 'One in a Parameter — ' + total + ' Layers\n' + history.map(r => emoji[r.index]).join('');
+      const text = 'One in a Parameter' + (daily ? ' · ' + title : '') + ' — ' + total + ' Layers\n' + history.map(r => emoji[r.index]).join('');
       try {
         await navigator.clipboard.writeText(text);
         $('#copy').textContent = 'Copied!';
@@ -333,7 +411,14 @@ export function mount(root: HTMLElement, judge: boolean) {
     b.textContent = expanded ? 'Show fewer' : 'Expand all (' + b.dataset.count + ')';
   };
   document.addEventListener('keydown', key);
+  window.addEventListener('storage', refreshDaily);
+  window.addEventListener('pageshow', refreshDaily);
+  window.addEventListener('focus', refreshDaily);
   return () => {
+    window.clearTimeout(refreshTimer);
+    window.removeEventListener('storage', refreshDaily);
+    window.removeEventListener('pageshow', refreshDaily);
+    window.removeEventListener('focus', refreshDaily);
     version++;
     cancelAnimationFrame(raf);
     graph.stop();

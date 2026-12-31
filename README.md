@@ -4,6 +4,14 @@
 
 GitHub Pages serves `index.html` from the root of `main`. After changing the game, styles, or questions, run `npm run offline` and commit the updated `index.html` with your changes.
 
+## Game modes
+
+**Daily** runs from December 31, 2026 through January 7, 2027, inclusive. Everyone gets the same seven prompts in the same order, changing at midnight Pacific. The [schedule](src/lib/daily.ts) fixes the order of 56 randomly selected prompts across eight days. Starting a run uses that day's attempt, even if you close or refresh the page. The normal rules for retrying guesses within each prompt still apply.
+
+The game saves a start marker and then the final score under `tn.daily.YYYY-MM-DD` in localStorage. The limit applies to one browser profile on one site. Clearing site data or using another browser or device gives a separate attempt. Daily requires writable storage.
+
+**Unlimited** offers random runs at any time. Daily leaves the Unlimited prompt history unchanged. Both modes count toward your stats.
+
 ## Development
 
 ### Generating answers, aliases and rankings

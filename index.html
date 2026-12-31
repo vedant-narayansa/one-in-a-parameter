@@ -53,7 +53,17 @@ p{color:#a4b3c9;margin:11px 0 0;line-height:1.55}
 .primary{font-size:16px;font-weight:700;border-radius:11px;color:#031719;background:var(--cyan);padding:0 24px;min-height:52px;box-shadow:0 5px 28px #19f5ea21;gap:15px;white-space:nowrap}
 .primary:hover{color:#001014;background:#86fff6;box-shadow:0 5px 32px #19f5ea44}
 .primary svg{stroke-width:2.4}
-#start{width:230px;font-size:18px;height:56px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:456px;margin:auto}
+.modes button{min-height:68px;border-radius:12px;gap:14px;font-size:18px;font-weight:700;line-height:1.2;text-align:left}
+.modes svg{width:25px;height:25px}
+.modes small{display:block;font-size:13px;font-weight:500;margin-top:4px}
+#start,#daily:disabled{background:#102439;border:1px solid #326276;color:#f3f7ff;box-shadow:none}
+#start svg{color:var(--cyan)}
+#start small{color:#c1cfe2}
+#start:hover{background:#15374a;border-color:var(--cyan)}
+#daily:disabled{color:#acbed3;background:#101c2e;border-color:#2b3953;cursor:default}
+#daily-note{font-size:13px;margin-top:10px}
+#daily-note:empty{display:none}
 .heading{margin:clamp(32px,5vh,56px) 0 18px;gap:18px;justify-content:center;font-size:11px}
 .heading:before,.heading:after{content:'';flex:1;height:1px;background:var(--line)}
 .legend,.banks{display:grid;grid-template-columns:repeat(4,1fr) 1.32fr;gap:12px}
@@ -132,6 +142,10 @@ h2{font-size:23px}
 .result,.actions{flex-direction:column;align-items:stretch}
 .play,.result{padding:22px 0}
 .primary{padding:0 14px;font-size:14px;gap:6px}
+.modes{gap:9px}
+.modes button{gap:7px;padding:8px 4px;font-size:16px;flex-direction:column;text-align:center;white-space:normal}
+.modes svg{width:20px;height:20px}
+.modes small,#daily-note{font-size:12px}
 form{gap:8px}form input{padding:0 10px;font-size:16px}form svg{display:none}
 article{padding:11px 9px}.badge{font-size:12px;gap:4px}
 details .banks{grid-template-columns:1fr}
@@ -487,6 +501,44 @@ function draw(seen, random = Math.random) {
 })(mods["./matching"]={});
 (function(exports){"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.lastDaily = exports.firstDaily = exports.schedule = void 0;
+exports.dailyDate = dailyDate;
+exports.dailyLabel = dailyLabel;
+exports.dailyRun = dailyRun;
+const matching_1 = require("./matching");
+// One shuffle of the prompt IDs, dealt in order. Unlimited has its own draw history.
+exports.schedule = {
+    '2026-12-31': ['ai-countries', 'vision', 'augmentation', 'labs', 'activation', 'bias', 'hyperparams'],
+    '2027-01-01': ['consumer-devices', 'attention', 'turing', 'translation-tools', 'decoding', 'document-summary', 'hosting'],
+    '2027-01-02': ['ai-terms', 'creator-tools', 'llms', 'norm', 'clouds', 'ai-fields', 'chat-features'],
+    '2027-01-03': ['hardware', 'tuning', 'fiction', 'vectors', 'losses', 'papers', 'ai-risks'],
+    '2027-01-04': ['ai-figures', 'medical-ai', 'metrics', 'ai-investors', 'optim', 'researchers', 'ai-apps'],
+    '2027-01-05': ['regularize', 'chips', 'study-tools', 'ai-interaction', 'coding', 'generated-media', 'grounding'],
+    '2027-01-06': ['ai-founders', 'voice-assistants', 'tts', 'game-opponents', 'ai-books', 'local', 'ai-types'],
+    '2027-01-07': ['asr', 'ai-limitations', 'science', 'training-methods', 'parallel', 'prompting', 'gen']
+};
+const pacific = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Los_Angeles' });
+const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const dates = Object.keys(exports.schedule).sort();
+exports.firstDaily = dates[0];
+exports.lastDaily = dates[dates.length - 1];
+function dailyDate() {
+    return pacific.format(Date.now());
+}
+function dailyLabel(date) {
+    return shortDate.format(new Date(date));
+}
+function dailyRun(date) {
+    const ids = exports.schedule[date];
+    if (!ids)
+        return null;
+    // The offline edition populates the bank after loading this module.
+    const run = ids.map(id => matching_1.bank.find(p => p.id === id));
+    return run.every((p) => !!p) ? run : null;
+}
+})(mods["./daily"]={});
+(function(exports){"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
 exports.network = network;
 const rand = (i) => Math.abs(Math.sin(i * 124.71 + 4.12) * 4267.74) % 1;
 function network(canvas) {
@@ -610,6 +662,7 @@ function network(canvas) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.mount = mount;
 const audio_1 = require("./audio");
+const daily_1 = require("./daily");
 const network_1 = require("./network");
 const matching_1 = require("./matching");
 const paths = {
@@ -621,6 +674,8 @@ const paths = {
     arrow: 'M4 12H20M14 6L20 12 14 18',
     clock: 'M21 13A9 9 0 1 1 3 13 9 9 0 1 1 21 13M12 13V8M10 1H14',
     cards: 'M3 5H21V17H3ZM6 20H18M7 9H15M7 13H12',
+    calendar: 'M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5ZM7 3V7M17 3V7M3 10H21M8 15L11 18L16 13',
+    infinity: 'M12 12C9 8 8 7 6 7A5 5 0 0 0 6 17C10 17 14 7 18 7A5 5 0 0 1 18 17C16 17 15 16 12 12Z',
     trophy: 'M6 3H18V9A6 6 0 0 1 6 9ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 15V21M7 21H17',
     close: 'M6 6L18 18M18 6L6 18',
     copy: 'M9 9H21V21H9ZM5 15H3V3H15V5',
@@ -671,14 +726,14 @@ function mount(root, judge) {
         hits: [0, 0, 0, 0, 0, 0]
     });
     root.innerHTML = `<header><nav class="flex items-center justify-between"><div class="brand">${icon('logo')}One in a <span>Parameter</span></div>
- <div class="round"><label>Prompt <strong id="round">0</strong> / 7</label><div class="segments"></div></div>
+ <div class="round"><label><span id="mode">Prompt</span> <strong id="round">0</strong> / 7</label><div class="segments"></div></div>
  <div class="controls"><div class="total"><strong aria-live="polite" id="score">0</strong> / 105 <span>Layers</span></div><i></i><button id="stats">${icon('chart')}<span>Stats</span></button><i></i><button id="sound"></button><input aria-label="Volume" type="range" min="0" max="1" step=".01" value="${sound.volume}"><i></i><button id="help" aria-label="How to play">${icon('help')}</button></div></nav></header>
  <main><section class="graph">
   <canvas role="img"></canvas>
  <div id="stage"></div></section></main><dialog><button aria-label="Close" id="close">${icon('close')}</button><div id="modal"></div></dialog>`;
     const graph = (0, network_1.network)($('canvas'));
     const stage = $('#stage'), dialog = $('dialog');
-    let checkpoints = [], run = [], history = [], total = 0, prior = stats.best;
+    let checkpoints = [], daily = '', run = [], history = [], total = 0, prior = stats.best;
     let phase = 'home', unlock = Infinity, raf = 0, version = 0;
     const range = $('[type=range]');
     function audioUI() {
@@ -713,7 +768,7 @@ function mount(root, judge) {
     }
     $('#close').onclick = () => dialog.close();
     $('#stats').onclick = () => modal(`<h2>Your stats</h2><p>${stats.runs} completed runs · Best ${layers(stats.best)} · Average ${(stats.total / (stats.runs || 1)).toFixed(1)}</p><h3>Tier hits</h3>${matching_1.tiers.map((_, i) => `<div class="stat">${badge(i)} ${stats.hits[i]}</div>`).join('')}`);
-    $('#help').onclick = () => modal(`<h2>How to play</h2><p>Answer seven AI prompts. Type one answer and press Enter. Your first accepted answer locks in, so aim for something rare.</p><p>Minor typos are corrected automatically when one answer is the closest match. Answers of three characters or fewer must be exact.</p><p>Retry as often as you like within 25 seconds. When time runs out, your current text is submitted. A miss earns zero layers.</p><p>Explore answers for at least five seconds, then continue. Earn up to 105 layers. Tiers are curated estimates of rarity.</p>${judge ? '<p>Unmatched guesses may be sent to OpenAI for validation.</p>' : ''}<p>Runs are unlimited. Stats stay on this device. The clock keeps running while this window is open.</p>`);
+    $('#help').onclick = () => modal(`<h2>How to play</h2><p>Daily gives everyone the same seven prompts at midnight Pacific through January 7. Starting uses your one attempt in this browser, even if you leave or refresh. Choose Unlimited for as many random runs as you like.</p><p>Answer seven AI prompts. Type one answer and press Enter. Your first accepted answer locks in, so aim for something rare.</p><p>Minor typos are corrected automatically when one answer is the closest match. Answers of three characters or fewer must be exact.</p><p>Retry guesses as often as you like within 25 seconds. When time runs out, your current text is submitted. A miss earns zero layers.</p><p>Explore answers for at least five seconds, then continue. Earn up to 105 layers. Tiers are curated estimates of rarity.</p>${judge ? '<p>Unmatched guesses may be sent to OpenAI for validation.</p>' : ''}<p>Stats stay on this device. The clock keeps running while this window is open.</p>`);
     function hud(n) {
         $('#round').textContent = String(n);
         $('#score').textContent = String(total);
@@ -722,29 +777,113 @@ function mount(root, judge) {
         }, (_, i) => `<i class="${i < n ? 'lit' : ''}"></i>`).join('');
         graph.set(total, phase === 'summary');
     }
-    hud(0);
-    stage.innerHTML = `<div class="intro text-center"><h1>Find the <em>rarest</em> AI answer.</h1>
+    let refreshTimer;
+    let storageBlocked = false;
+    function home() {
+        phase = 'home';
+        total = 0;
+        $('#mode').textContent = 'Prompt';
+        hud(0);
+        stage.innerHTML = `<div class="intro text-center"><h1>Find the <em>rarest</em> AI answer.</h1>
  <p>The rarer your answer, the deeper you travel through the network.</p>
  <div class="facts"><span>${icon('cards')} 7 prompts</span><i></i><span>${icon('clock')} 25s each</span><i></i><span>${icon('trophy')} 105 max layers</span></div>
- <button class="primary" id="start">Start Run ${icon('arrow')}</button></div>
+ <div class="modes">
+  <button class="primary" id="daily">${icon('calendar')}<span>Daily<small aria-live="polite"></small></span></button>
+  <button id="start">${icon('infinity')}<span>Unlimited<small>Random runs</small></span></button>
+ </div><p id="daily-note" role="status"></p></div>
  <div class="heading">Rarity tiers</div>${legend()}`;
-    function start() {
-        sound.init();
+        $('#daily').onclick = startDaily;
+        $('#start').onclick = startUnlimited;
+        refreshDaily();
+        resetView();
+    }
+    function dailyStatus(date) {
+        if (date < daily_1.firstDaily)
+            return { detail: 'Starts ' + (0, daily_1.dailyLabel)(daily_1.firstDaily) };
+        if (date > daily_1.lastDaily)
+            return { detail: 'Ended ' + (0, daily_1.dailyLabel)(daily_1.lastDaily) };
+        const prefix = (0, daily_1.dailyLabel)(date) + ' · ';
+        const score = read('daily.' + date, null);
+        if (score !== null)
+            return {
+                detail: prefix + (typeof score === 'number' ? layers(score) : 'Played'),
+                note: date === daily_1.lastDaily ? 'You’ve played the final Daily.' : 'Next Daily at midnight Pacific.'
+            };
+        if (storageBlocked)
+            return { detail: prefix + 'Unavailable', note: 'Enable browser storage to play Daily.' };
+        if (!(0, daily_1.dailyRun)(date))
+            return { detail: prefix + 'Unavailable', note: 'Today’s prompts could not be loaded.' };
+        return {
+            available: true,
+            detail: prefix + 'One attempt',
+            note: 'Same prompts for everyone. Starting uses your attempt.'
+        };
+    }
+    function refreshDaily() {
+        if (phase !== 'home')
+            return;
+        const button = $('#daily');
+        const date = (0, daily_1.dailyDate)();
+        button.dataset.date = date;
+        const status = dailyStatus(date);
+        button.disabled = !status.available;
+        $('#daily small').textContent = status.detail;
+        $('#daily-note').textContent = status.note ?? '';
+        window.clearTimeout(refreshTimer);
+        // Pacific midnight falls on a UTC hour boundary.
+        refreshTimer = window.setTimeout(refreshDaily, 3600000 - Date.now() % 3600000);
+    }
+    function startDaily() {
+        const button = $('#daily');
+        const date = button.dataset.date;
+        const key = 'tn.daily.' + date;
+        function claim() {
+            if (phase !== 'home' || !root.contains(button))
+                return;
+            const prompts = (0, daily_1.dailyRun)(date);
+            if (date !== (0, daily_1.dailyDate)() || !prompts)
+                return refreshDaily();
+            try {
+                if (localStorage.getItem(key) !== null)
+                    return refreshDaily();
+                localStorage.setItem(key, JSON.stringify('started'));
+            }
+            catch {
+                storageBlocked = true;
+                return refreshDaily();
+            }
+            start(prompts, date);
+        }
+        // Serialize simultaneous starts across tabs where Web Locks are available.
+        if (navigator.locks)
+            void navigator.locks.request(key, claim);
+        else
+            claim();
+    }
+    function startUnlimited() {
         const next = (0, matching_1.draw)(read('recent', []));
-        run = next.run;
         checkpoints = next.checkpoints;
+        start(next.run, '');
+    }
+    function start(prompts, date) {
+        window.clearTimeout(refreshTimer);
+        sound.init();
+        daily = date;
+        $('#mode').textContent = daily ? 'Daily' : 'Unlimited';
+        run = prompts;
         history = [];
         total = 0;
         prior = stats.best;
         prompt();
     }
-    $('#start').onclick = start;
+    home();
     function resetView() {
         window.scrollTo(0, 0);
     }
     function prompt() {
         phase = 'play';
-        save('recent', checkpoints[history.length]);
+        if (!daily)
+            save('recent', checkpoints[history.length]);
         hud(history.length + 1);
         const p = run[history.length], id = ++version;
         stage.innerHTML = `<section class="play"><div class="line"><label>${escape(p.category)}</label><span id="timer">25s</span></div><div class="track"><div></div></div>
@@ -774,6 +913,8 @@ function mount(root, judge) {
             };
             history.push(result);
             if (history.length === 7) {
+                if (daily)
+                    save('daily.' + daily, total);
                 stats.total += total;
                 stats.runs++;
                 stats.best = Math.max(total, stats.best);
@@ -902,12 +1043,14 @@ function mount(root, judge) {
         phase = 'summary';
         hud(7);
         resetView();
-        stage.innerHTML = `<section class="summary"><h2>${total} Layers</h2><p>${total > prior ? 'New personal best! Previous best was ' + prior : total === prior ? 'Personal best matched' : 'Personal best ' + prior + ' · ' + (prior - total) + ' layers away'}</p>
-  <div class="actions"><button class="primary" id="again">Play Again (New Random Run) ${icon('arrow')}</button><button id="copy">${icon('copy')} Copy Result</button></div></section>
+        const title = daily ? 'Daily · ' + (0, daily_1.dailyLabel)(daily) : 'Unlimited';
+        stage.innerHTML = `<section class="summary"><div class="heading">${title}</div><h2>${total} Layers</h2><p>${total > prior ? 'New personal best! Previous best was ' + prior : total === prior ? 'Personal best matched' : 'Personal best ' + prior + ' · ' + (prior - total) + ' layers away'}</p>
+  <div class="actions"><button class="primary" id="again">Play Unlimited ${icon('arrow')}</button><button id="copy">${icon('copy')} Copy Result</button><button id="home">Choose Mode</button></div></section>
   ${history.map((r, i) => `<details><summary>${i + 1}. ${escape(r.prompt.prompt)} ${badge(r.index)}</summary><p>${escape(r.guess || '—')} → ${escape(r.answer?.name || 'Miss')}</p>${explorer(r)}</details>`).join('')}`;
-        $('#again').onclick = start;
+        $('#again').onclick = startUnlimited;
+        $('#home').onclick = home;
         $('#copy').onclick = async () => {
-            const text = 'One in a Parameter — ' + total + ' Layers\n' + history.map(r => matching_1.emoji[r.index]).join('');
+            const text = 'One in a Parameter' + (daily ? ' · ' + title : '') + ' — ' + total + ' Layers\n' + history.map(r => matching_1.emoji[r.index]).join('');
             try {
                 await navigator.clipboard.writeText(text);
                 $('#copy').textContent = 'Copied!';
@@ -935,7 +1078,14 @@ function mount(root, judge) {
         b.textContent = expanded ? 'Show fewer' : 'Expand all (' + b.dataset.count + ')';
     };
     document.addEventListener('keydown', key);
+    window.addEventListener('storage', refreshDaily);
+    window.addEventListener('pageshow', refreshDaily);
+    window.addEventListener('focus', refreshDaily);
     return () => {
+        window.clearTimeout(refreshTimer);
+        window.removeEventListener('storage', refreshDaily);
+        window.removeEventListener('pageshow', refreshDaily);
+        window.removeEventListener('focus', refreshDaily);
         version++;
         cancelAnimationFrame(raf);
         graph.stop();
