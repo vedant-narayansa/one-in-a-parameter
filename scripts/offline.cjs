@@ -14,7 +14,7 @@ for (const name of ['audio', 'matching', 'network', 'game']) {
 }
 script += read('scripts/load-bank.js')
 const css = read('src/app/globals.css').replace(/@tailwind .*;/g, '')
-fs.writeFileSync('OneInAParameter.html', `<!doctype html><html lang="en"><meta charset="utf-8">
+fs.writeFileSync('index.html', `<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>One in a Parameter</title>
 <style>${css}</style><body>
 <main class="intro" style="text-align:center;padding-top:15vh">

@@ -1,6 +1,8 @@
 # One in a Parameter
 
-Open [OneInAParameter.html](OneInAParameter.html) directly to play with the bundled copy of [ai-prompts.json](src/data/prompts/ai-prompts.json). After editing the JSON, run `npm run offline` to update the copy. When served over HTTP from the project directory, the HTML reads the JSON on every refresh. Browser policies for file URLs can limit persistence. The Next.js edition gives local storage a stable origin and supports the optional judge.
+[Play One in a Parameter](https://vedant-narayansa.github.io/one-in-a-parameter/) or open [index.html](index.html) directly to play with the bundled copy of [ai-prompts.json](src/data/prompts/ai-prompts.json). When served over HTTP, the game reads the JSON on every refresh. Browser policies for file URLs can limit persistence. The Next.js edition gives local storage a stable origin and supports the optional judge.
+
+GitHub Pages serves `index.html` from the root of `main`. After changing the game, styles, or questions, run `npm run offline` and commit the updated `index.html` with your changes.
 
 ## Development
 
