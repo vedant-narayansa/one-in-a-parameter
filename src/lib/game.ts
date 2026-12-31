@@ -23,11 +23,20 @@ function icon(name: keyof typeof paths) {
 }
 const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const layers = (n: number) => n + ' layer' + (n === 1 ? '' : 's');
+function tierMark(i: number) {
+  if (i === 0) return codes[i];
+  if (tiers[i] !== 'One in a Parameter') return tiers[i][0];
+  return `<svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor" style="width:1.45em;height:1.45em">
+    <path fill-rule="evenodd" d="M16 0C19 10 22 13 32 16C22 19 19 22 16 32C13 22 10 19 0 16C10 13 13 10 16 0Z
+      M12.5 13L16 10H18V19H20V21.5H12V19H15V14L13.8 15Z"/>
+    <path d="M26 1L27.3 4.7L31 6L27.3 7.3L26 11L24.7 7.3L21 6L24.7 4.7Z M6 22L7 25L10 26L7 27L6 30L5 27L2 26L5 25Z"/>
+  </svg>`;
+}
 function badge(i: number) {
-  return `<span class="badge t${i}"><b>${codes[i]}</b> ${tiers[i]} <strong>+${points[i]}</strong></span>`;
+  return `<span class="badge t${i}"><b>${tierMark(i)}</b> ${tiers[i]} <strong>+${points[i]}</strong></span>`;
 }
 function legend() {
-  return `<div class="legend">${tiers.slice(1).map((t, k) => `<div class="tier t${k + 1}"><b>${codes[k + 1]}</b><div>${t}<small>+${layers(points[k + 1])}</small></div></div>`).join('')}</div>`;
+  return `<div class="legend">${tiers.slice(1).map((t, k) => `<div class="tier t${k + 1}"><b>${tierMark(k + 1)}</b><div>${t}<small>+${layers(points[k + 1])}</small></div></div>`).join('')}</div>`;
 }
 type Round = {
   prompt: Prompt;
