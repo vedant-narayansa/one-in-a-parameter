@@ -7,7 +7,7 @@ body{margin:0;min-height:100vh;color:#f3f7ff;background:radial-gradient(ellipse 
 h1,h2,h3,p,ul{margin:0;padding:0}
 button,input,textarea{font:inherit;color:inherit}
 button{display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;border:0;background:none;padding:0;transition:color .2s,background .2s,box-shadow .2s}
-button:hover{color:var(--cyan)}
+button:hover,.controls a:hover{color:var(--cyan)}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
 svg{width:20px;height:20px;flex:none}
 header{background:#060b15db;border-bottom:1px solid #192334}
@@ -19,7 +19,11 @@ nav{height:76px}
 .brand svg{width:33px;height:33px;margin-right:10px;color:var(--cyan);stroke-width:2.2;filter:drop-shadow(0 0 9px #24faeb50)}
 .brand span,em,.facts svg,label svg,#timer,.total strong{color:var(--cyan);font-style:normal}
 .controls,.facts{gap:19px;color:#c1cfe2;font-size:14px;font-weight:500}
-.controls button{height:38px}
+.controls button,.controls a{height:38px}
+.controls a{color:inherit;text-decoration:none}
+.controls a:not([hidden]){display:inline-flex;align-items:center;gap:9px}
+#github svg{color:var(--cyan)}
+@media(max-width:360px){#github svg{display:none}}
 .controls i,.facts i{height:19px;width:1px;background:#273346}
 #stats svg{color:var(--cyan);stroke-width:2.8}
 input[type=range]{appearance:none;width:78px;margin:0 0 0 -8px;height:4px;border-radius:9px;cursor:pointer;background:linear-gradient(to right,var(--cyan) var(--volume),#2a384e var(--volume))}

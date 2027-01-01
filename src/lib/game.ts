@@ -5,6 +5,7 @@ import { draw, matchGuess, tiers, codes, points, emoji, type Answer, type Prompt
 const paths = {
   logo: 'M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17',
   chart: 'M5 20V12M12 20V4M19 20V9',
+  github: 'M9 22v-3c-3.5 1-3.5-1.7-5-2.2M15 22v-4a3.4 3.4 0 0 0-1-2.5c3.3-.4 6.8-1.6 6.8-7.1a5.5 5.5 0 0 0-1.5-3.8A5.1 5.1 0 0 0 19.2 1S18 1 15 2.6a13 13 0 0 0-6 0C6 1 4.8 1 4.8 1a5.1 5.1 0 0 0-.1 3.6 5.5 5.5 0 0 0-1.5 3.8c0 5.5 3.5 6.7 6.8 7.1A3.4 3.4 0 0 0 9 18v1',
   help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17h.01',
   audio: 'M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19',
   mute: 'M3 9H7L12 5V19L7 15H3Z M16 9L22 15M22 9L16 15',
@@ -80,7 +81,10 @@ export function mount(root: HTMLElement, judge: boolean) {
   });
   root.innerHTML = `<header><nav class="flex items-center justify-between"><div class="brand">${icon('logo')}One in a <span>Parameter</span></div>
  <div class="round"><label><span id="mode">Prompt</span> <strong id="round">0</strong> / 7</label><div class="segments"></div></div>
- <div class="controls"><div class="total"><strong aria-live="polite" id="score">0</strong> / 105 <span>Layers</span></div><i></i><button id="stats">${icon('chart')}<span>Stats</span></button><i></i><button id="sound"></button><input aria-label="Volume" type="range" min="0" max="1" step=".01" value="${sound.volume}"><i></i><button id="help" aria-label="How to play">${icon('help')}</button></div></nav></header>
+ <div class="controls">
+  <a id="github" href="https://github.com/vedant-narayansa/one-in-a-parameter" target="_blank" rel="noopener noreferrer">${icon('github')}GitHub</a>
+  <div class="total"><strong aria-live="polite" id="score">0</strong> / 105 <span>Layers</span></div>
+  <i></i><button id="stats">${icon('chart')}<span>Stats</span></button><i></i><button id="sound"></button><input aria-label="Volume" type="range" min="0" max="1" step=".01" value="${sound.volume}"><i></i><button id="help" aria-label="How to play">${icon('help')}</button></div></nav></header>
  <main><section class="graph">
   <canvas role="img"></canvas>
  <div id="stage"></div></section></main><dialog><button aria-label="Close" id="close">${icon('close')}</button><div id="modal"></div></dialog>`;
@@ -132,6 +136,9 @@ export function mount(root: HTMLElement, judge: boolean) {
   $('#stats').onclick = () => modal(`<h2>Your stats</h2><p>${stats.runs} completed runs · Best ${layers(stats.best)} · Average ${(stats.total / (stats.runs || 1)).toFixed(1)}</p><h3>Tier hits</h3>${tiers.map((_, i) => `<div class="stat">${badge(i)} ${stats.hits[i]}</div>`).join('')}`);
   $('#help').onclick = () => modal(`<h2>How to play</h2><p>Daily gives everyone the same seven prompts at midnight Pacific through January 7. Starting uses your one attempt in this browser, even if you leave or refresh. Choose Unlimited for as many random runs as you like.</p><p>Answer seven AI prompts. Type one answer and press Enter. Your first accepted answer locks in, so aim for something rare.</p><p>Minor typos are corrected automatically when one answer is the closest match. Answers of three characters or fewer must be exact.</p><p>Retry guesses as often as you like within 25 seconds. When time runs out, your current text is submitted. A miss earns zero layers.</p><p>Explore answers for at least five seconds, then continue. Earn up to 105 layers. Tiers are curated estimates of rarity.</p>${judge ? '<p>Unmatched guesses may be sent to OpenAI for validation.</p>' : ''}<p>Stats stay on this device. The clock keeps running while this window is open.</p>`);
   function hud(n: number) {
+    $('.round').hidden = phase === 'home';
+    $('.total').hidden = phase === 'home';
+    $('#github').hidden = phase !== 'home';
     $('#round').textContent = String(n);
     $('#score').textContent = String(total);
     $('.segments').innerHTML = Array.from({

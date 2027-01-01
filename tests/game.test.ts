@@ -62,6 +62,24 @@ it('retries, evaluates on timeout, locks review for five seconds and persists th
 
 const dailyButton = () => document.querySelector<HTMLButtonElement>('#daily')!
 
+it.each(['Daily', 'Unlimited'])('swaps the GitHub link for progress when %s starts', mode => {
+  vi.useFakeTimers().setSystemTime(new Date('2027-01-01T12:00:00Z'))
+  setup()
+  const link = screen.getByRole('link', { name: 'GitHub' })
+  const round = document.querySelector<HTMLElement>('.round')!
+  const total = document.querySelector<HTMLElement>('.total')!
+  expect(link.getAttribute('href')).toBe('https://github.com/vedant-narayansa/one-in-a-parameter')
+  expect(round.hidden).toBe(true)
+  expect(total.hidden).toBe(true)
+  fireEvent.click(screen.getByText(mode))
+  expect(screen.queryByRole('link', { name: 'GitHub' })).toBeNull()
+  expect(round.hidden).toBe(false)
+  expect(round.textContent).toContain(mode + ' 1 / 7')
+  expect(round.querySelectorAll('.segments i')).toHaveLength(7)
+  expect(total.hidden).toBe(false)
+  expect(total.textContent).toContain('0 / 105 Layers')
+})
+
 it('assigns seven distinct valid prompts to each day through Jan 7', () => {
   const dates = Array.from({length: 8}, (_, i) => new Date(Date.UTC(2026, 11, 31 + i)).toISOString().slice(0, 10))
   expect(Object.keys(schedule)).toEqual(dates)
@@ -104,6 +122,9 @@ it('uses the shared order regardless of Unlimited history and saves zero as a co
   expect(localStorage.getItem('tn.recent')).toBe(recent)
   expect(screen.getByText('Daily · Jan 7')).toBeTruthy()
   fireEvent.click(screen.getByText('Choose Mode'))
+  expect(screen.getByRole('link', { name: 'GitHub' })).toBeTruthy()
+  expect(document.querySelector('.round[hidden]')).toBeTruthy()
+  expect(document.querySelector('.total[hidden]')).toBeTruthy()
   expect(dailyButton().disabled).toBe(true)
   expect(dailyButton().textContent).toContain('0 layers')
   fireEvent.click(screen.getByText('Unlimited'))
