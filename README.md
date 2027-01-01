@@ -53,3 +53,7 @@ The 1-second reading period accepts typing and queues an early submission. The t
 Set `OPENAI_API_KEY` in `.env.local` and restart Next.js to enable checking unmatched guesses through OpenAI. Only a boolean flag goes to the client. The server sends the prompt, examples and guess to the model. The result can be wrong and requests may incur charges. The local bank takes priority. The judge uses a process-local cache with a 2,000-entry cap and a 2.3-second upstream timeout. The browser stops waiting at 2.5 seconds. Protect or rate-limit this endpoint before exposing a key-enabled deployment to the public.
 
 The game stores settings, tier counts, cumulative scores and prompt IDs in localStorage under the tn. prefix. Raw submitted answers stay in the current run in memory. An enabled judge caches normalized guesses and decisions on the server.
+
+## License
+
+One in a Parameter is available under the [MIT License](LICENSE). Third-party dependencies retain their own licenses.
